@@ -1,0 +1,29 @@
+# Single-server deployment. Put a TLS reverse proxy (Caddy, Nginx, a load balancer) in front of port 3000.
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: wms
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: wms
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U wms]
+      interval: 5s
+      retries: 20
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://wms:${POSTGRES_PASSWORD}@db:5432/wms
+      STORAGE_DIR: /app/storage
+    ports: ["127.0.0.1:3000:3000"]
+    volumes: [files:/app/storage]
+volumes:
+  db:
+  files:
