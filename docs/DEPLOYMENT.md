@@ -28,3 +28,8 @@ The Docker files have not been built in the development environment: do a test b
 
 ## Scaling
 The API is stateless apart from uploaded files: move `StorageService` to S3-compatible storage before running a second instance. Rate limits, idempotency and the job queue already live in PostgreSQL. `RUN_WORKER=false` disables background work on an instance.
+
+## Railway
+- Deploys from the `Dockerfile`; migrations run at start. Health check path: `/api/v1/health`.
+- SMTP is blocked below the Pro plan: set `MAILJET_API_KEY` and `MAILJET_SECRET_KEY` instead of `SMTP_URL`.
+- Mount a volume at `/app/storage` and set `RAILWAY_RUN_UID=0`, because the volume is not writable by the image's `node` user.

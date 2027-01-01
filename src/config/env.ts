@@ -27,6 +27,15 @@ function firebase() {
   }
 }
 
+/** Mailjet's HTTPS API, for hosts that block SMTP. */
+function mailjet() {
+  const apiKey = process.env.MAILJET_API_KEY?.trim();
+  const secretKey = process.env.MAILJET_SECRET_KEY?.trim();
+  if (!apiKey && !secretKey) return null;
+  if (!apiKey || !secretKey) throw new Error('Set both MAILJET_API_KEY and MAILJET_SECRET_KEY, or neither');
+  return { apiKey, secretKey };
+}
+
 export function loadEnv() {
   const nodeEnv = process.env.NODE_ENV ?? 'development';
   const prod = nodeEnv === 'production';
@@ -36,7 +45,7 @@ export function loadEnv() {
     throw new Error(`Paymob is partially configured. Set all of: ${paymobKeys.join(', ')}`);
   }
   if (prod) {
-    required('SMTP_URL');
+    if (!mailjet()) required('SMTP_URL');
     required('MAIL_FROM');
     for (const k of ['APP_PUBLIC_URL', 'APP_WEB_URL']) {
       if (!required(k).startsWith('https://')) throw new Error(`${k} must use https in production`);
@@ -55,6 +64,7 @@ export function loadEnv() {
     webUrl: process.env.APP_WEB_URL ?? 'http://localhost:8080',
     swagger: process.env.ENABLE_SWAGGER ? process.env.ENABLE_SWAGGER === 'true' : !prod,
     smtpUrl: process.env.SMTP_URL,
+    mailjet: mailjet(),
     mailFrom: process.env.MAIL_FROM ?? 'no-reply@localhost',
     storageDir: process.env.STORAGE_DIR ?? './storage',
     pdfFontPath: process.env.PDF_FONT_PATH,
