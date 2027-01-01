@@ -60,7 +60,10 @@ export class JobsService implements OnApplicationBootstrap, OnApplicationShutdow
           await this.db.job.delete({ where: { id: job.id } });
         } catch (e) {
           const final = job.attempts >= 5;
-          this.log.error(`Job ${job.id} (${job.type}) attempt ${job.attempts} failed: ${(e as Error).name}`);
+          // Only our own "<provider> <status>" messages are printed: other errors could quote a recipient or a code.
+          const { name, message } = e as Error;
+          const reason = /^(Mailjet|FCM|Google sign-in) \d{3}$/.test(message) ? message : name;
+          this.log.error(`Job ${job.id} (${job.type}) attempt ${job.attempts} failed: ${reason}`);
           await this.db.job.update({
             where: { id: job.id },
             data: {
