@@ -10,8 +10,9 @@ import { RateLimiter } from '../../common/rate-limit';
 import { PrismaService, Tx } from '../../database/prisma.service';
 import { JobsService } from '../../jobs/jobs.service';
 import { AuditService } from '../audit/audit.service';
-import { LoginDto, RegisterDto } from './auth.dto';
+import { GoogleLoginDto, LoginDto, RegisterDto } from './auth.dto';
 import { AuthRepository } from './auth.repository';
+import { GoogleIdentity, GoogleVerifier } from './google.verifier';
 
 const OTP_TTL_MIN = 10;
 const OTP_MAX_ATTEMPTS = 5;
@@ -30,6 +31,7 @@ export class AuthService {
     private readonly jwt: JwtService,
     private readonly audit: AuditService,
     private readonly limiter: RateLimiter,
+    private readonly google: GoogleVerifier,
   ) {}
 
   publicUser(u: User) {
@@ -144,6 +146,50 @@ export class AuthService {
       return { secondFactorRequired: true, ...c };
     }
     return this.startSession(user, meta);
+  }
+
+  /**
+   * Signs in, links or creates the account behind a Google ID token. Platform admins are refused, so
+   * Google cannot be used to skip their second factor.
+   */
+  async googleLogin(dto: GoogleLoginDto, meta: RequestMeta) {
+    const g = await this.google.verify(dto.idToken);
+    const user = (await this.db.user.findUnique({ where: { googleSub: g.sub } })) ?? (await this.linkGoogle(g, dto, meta));
+    if (user.isPlatformAdmin) throw new AppError(403, 'GOOGLE_NOT_ALLOWED', 'Sign in with your password');
+    if (user.status === 'SUSPENDED') throw new AppError(403, 'ACCOUNT_SUSPENDED', 'This account is suspended');
+    if (user.status !== 'ACTIVE') throw Errors.unauthenticated();
+    return this.startSession(user, meta);
+  }
+
+  /** First Google sign-in: matches by email only when Google owns that mailbox. */
+  private async linkGoogle(g: GoogleIdentity, dto: GoogleLoginDto, meta: RequestMeta): Promise<User> {
+    const existing = await this.repo.findUserByEmail(g.email);
+    if (!g.authoritative || existing?.isPlatformAdmin || existing?.googleSub) {
+      throw new AppError(403, 'GOOGLE_NOT_ALLOWED', 'Sign in with your email and password');
+    }
+    if (existing?.status === 'SUSPENDED') return existing;
+    const needsTerms = !existing || existing.status === 'PENDING';
+    if (needsTerms && !(dto.acceptTerms && dto.termsVersion)) {
+      throw new AppError(422, 'TERMS_REQUIRED', 'Accept the terms to create your account');
+    }
+    // A new or never-verified account gets an unusable password: whoever pre-registered the email cannot sign in.
+    const fresh = needsTerms
+      ? {
+          passwordHash: await hashPassword(randomToken()), name: g.name, status: 'ACTIVE' as const, verifiedAt: new Date(),
+          termsAcceptedAt: new Date(), termsVersion: dto.termsVersion,
+        }
+      : null;
+    return this.db.$transaction(async (tx) => {
+      const user = existing
+        ? await tx.user.update({ where: { id: existing.id }, data: { googleSub: g.sub, ...(fresh ? { ...fresh, phone: null } : {}) } })
+        : await tx.user.create({ data: { email: g.email, googleSub: g.sub, ...fresh! } });
+      await this.repo.invalidateChallenges(g.email, 'VERIFY_EMAIL', tx);
+      await this.audit.log({ actorUserId: user.id, action: 'auth.google_linked', entity: 'user', entityId: user.id }, meta, tx);
+      if (existing && !fresh) {
+        await this.jobs.mail({ to: g.email, subject: 'Google sign-in was added', text: 'If this was not you, reset your password and contact support.' }, tx);
+      }
+      return user;
+    });
   }
 
   async adminSecondFactor(challengeId: string, code: string, meta: RequestMeta) {

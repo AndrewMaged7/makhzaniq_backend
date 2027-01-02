@@ -37,6 +37,13 @@ export class LoginDto extends EmailDto {
   @IsString() @MaxLength(128) password: string;
 }
 
+export class GoogleLoginDto {
+  @IsString() @MaxLength(4096) idToken: string;
+  /** Needed the first time only, when the account is being created. */
+  @IsOptional() @Equals(true) acceptTerms?: boolean;
+  @IsOptional() @IsString() @MaxLength(20) termsVersion?: string;
+}
+
 export class RefreshDto {
   @IsString() @MinLength(20) @MaxLength(200) refreshToken: string;
 }

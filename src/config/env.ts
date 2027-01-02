@@ -65,6 +65,7 @@ export function loadEnv() {
     swagger: process.env.ENABLE_SWAGGER ? process.env.ENABLE_SWAGGER === 'true' : !prod,
     smtpUrl: process.env.SMTP_URL,
     mailjet: mailjet(),
+    googleClientIds: (process.env.GOOGLE_CLIENT_IDS ?? '').split(',').map((v) => v.trim()).filter(Boolean),
     mailFrom: process.env.MAIL_FROM ?? 'no-reply@localhost',
     storageDir: process.env.STORAGE_DIR ?? './storage',
     pdfFontPath: process.env.PDF_FONT_PATH,

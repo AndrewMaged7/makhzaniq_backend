@@ -4,6 +4,7 @@ import { env } from '../config/env';
 import { AuthController } from './auth/auth.controller';
 import { AuthRepository } from './auth/auth.repository';
 import { AuthService } from './auth/auth.service';
+import { GoogleVerifier } from './auth/google.verifier';
 import { InvitationsService } from './members/invitations.service';
 import { InvitationsController, MembersController } from './members/members.controller';
 import { MembersRepository } from './members/members.repository';
@@ -28,7 +29,7 @@ import { PrismaWarehouseAssignments } from './warehouses/warehouse-assignments';
   imports: [JwtModule.register({ secret: env.jwtSecret, signOptions: { algorithm: 'HS256', expiresIn: '15m', issuer: 'wms' }, verifyOptions: { algorithms: ['HS256'], issuer: 'wms' } })],
   controllers: [AuthController, AvatarsController, UsersController, OrganizationsController, RolesController, MembersController, InvitationsController],
   providers: [
-    AuthService, AuthRepository, UsersService, UsersRepository, AvatarService, OrganizationsService, OrganizationsRepository, TenantResolver,
+    AuthService, AuthRepository, GoogleVerifier, UsersService, UsersRepository, AvatarService, OrganizationsService, OrganizationsRepository, TenantResolver,
     RolesService, RolesRepository, MembersService, MembersRepository, InvitationsService,
     { provide: WarehouseAssignments, useClass: PrismaWarehouseAssignments },
   ],

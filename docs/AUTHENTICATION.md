@@ -21,3 +21,19 @@ Flutter: keep the refresh token in secure storage, refresh from one place only (
 
 ## Limits
 Login: 5 tries per 15 minutes per email and IP, 30 per email. Codes: 5 per hour per email and purpose. Sensitive routes also have per-IP limits. Exceeding one answers `429 RATE_LIMITED`.
+
+## Google sign-in
+`POST /auth/google {"idToken", "acceptTerms"?, "termsVersion"?}` returns the same session as `/auth/login`.
+
+- The ID token is verified on the server (signature, audience in `GOOGLE_CLIENT_IDS`, issuer, expiry, verified email).
+- A new account needs `acceptTerms` and `termsVersion`; without them the answer is `422 TERMS_REQUIRED`.
+- An existing account with the same email is linked, and told by email. A never-verified one is taken over by the mailbox owner and its old password stops working.
+- Only Gmail and Google Workspace addresses are accepted (others: `403 GOOGLE_NOT_ALLOWED`). Platform admins must use password and code.
+- Google-created accounts have no usable password. Actions that ask for one (change email, transfer ownership) need "forgot password" first.
+
+### Flutter (`google_sign_in` 7)
+```dart
+await GoogleSignIn.instance.initialize(serverClientId: '<web client id>');
+final account = await GoogleSignIn.instance.authenticate();
+final idToken = account.authentication.idToken; // send to POST /auth/google
+```

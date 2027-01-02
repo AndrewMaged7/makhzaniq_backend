@@ -58,6 +58,8 @@ Switch on `error.code`, never on `message`. Codes seen while testing:
 | `DUPLICATE` | 409 |
 | `EMAIL_NOT_VERIFIED` | 403 |
 | `FORBIDDEN` | 403 |
+| `GOOGLE_NOT_ALLOWED` | 403 |
+| `GOOGLE_TOKEN_INVALID` | 401 |
 | `IDEMPOTENCY_KEY_REQUIRED` | 400 |
 | `IDEMPOTENCY_KEY_REUSED` | 409 |
 | `INSUFFICIENT_STOCK` | 409 |
@@ -84,6 +86,7 @@ Switch on `error.code`, never on `message`. Codes seen while testing:
 | `SUBSCRIPTION_REQUIRED` | 402 |
 | `SUPPORT_ACCESS_REQUIRED` | 403 |
 | `SYSTEM_ROLE` | 409 |
+| `TERMS_REQUIRED` | 422 |
 | `UNAUTHENTICATED` | 401 |
 | `UNSUPPORTED_FILE` | 422 |
 | `VALIDATION_ERROR` | 422 |
@@ -101,7 +104,7 @@ Request
 ```json
 {
   "name": "warehouse_employee",
-  "email": "warehouse_employee-52-1798485657870@example.com",
+  "email": "warehouse_employee-52-1798898269188@example.com",
   "password": "<password>",
   "acceptTerms": true,
   "termsVersion": "1"
@@ -120,7 +123,7 @@ Response 201
     "verificationRequired": true
   },
   "meta": {
-    "requestId": "007cbdb3-da3a-4508-bf9d-a6d0c15f9f41"
+    "requestId": "16efa1b1-c48e-4bba-ad7c-ca88b28f8f7b"
   }
 }
 ```
@@ -150,20 +153,20 @@ Response 200
     "tokenType": "Bearer",
     "expiresInSeconds": 900,
     "user": {
-      "id": "202501b8-1078-4254-9c7d-39114b48a790",
+      "id": "16c4b843-f8bc-43f7-8b12-5d03ab203ef8",
       "name": "warehouse_employee",
-      "email": "warehouse_employee-52-1798485657870@example.com",
+      "email": "warehouse_employee-52-1798898269188@example.com",
       "phone": null,
       "status": "ACTIVE",
       "verified": true,
       "avatarUrl": null,
       "preferences": {},
-      "createdAt": "2026-12-28T19:20:57.909Z"
+      "createdAt": "2027-01-02T13:57:49.216Z"
     },
     "memberships": []
   },
   "meta": {
-    "requestId": "cc8d9e77-34de-4d89-b5ba-58934f81ef19"
+    "requestId": "90202bf0-ebd2-45a5-8239-b7619e99331f"
   }
 }
 ```
@@ -176,7 +179,7 @@ Request
 
 ```json
 {
-  "email": "victim-1798485673431@example.com",
+  "email": "victim-1798898278863@example.com",
   "challengeId": "<challengeId uuid>"
 }
 ```
@@ -192,7 +195,7 @@ Response 200
     "expiresInSeconds": 600
   },
   "meta": {
-    "requestId": "50fd8c65-c8ee-450e-870a-14284973ae61"
+    "requestId": "59c973d0-cb6d-427f-9620-cb5237076897"
   }
 }
 ```
@@ -205,7 +208,7 @@ Request
 
 ```json
 {
-  "email": "user-38-1798485671986@example.com",
+  "email": "victim-1798898278863@example.com",
   "password": "<password>"
 }
 ```
@@ -222,20 +225,64 @@ Response 200
     "tokenType": "Bearer",
     "expiresInSeconds": 900,
     "user": {
-      "id": "7b1adff2-b0b8-4c25-b18e-207c2d58a99b",
-      "name": "user",
-      "email": "user-38-1798485671986@example.com",
+      "id": "a0cc69ca-2a65-4c65-812d-04c205f2073a",
+      "name": "Someone",
+      "email": "victim-1798898278863@example.com",
       "phone": null,
       "status": "ACTIVE",
       "verified": true,
       "avatarUrl": null,
       "preferences": {},
-      "createdAt": "2026-12-28T19:21:12.024Z"
+      "createdAt": "2027-01-02T13:57:58.888Z"
     },
     "memberships": []
   },
   "meta": {
-    "requestId": "8aa6e99f-9652-4302-bc6a-40c0a8352e81"
+    "requestId": "9cb7dd15-7df1-43a6-ba64-8a0342f11160"
+  }
+}
+```
+
+### POST /api/v1/auth/google
+
+Public endpoint.
+
+Request
+
+```json
+{
+  "idToken": "<idToken>",
+  "acceptTerms": true,
+  "termsVersion": "1.0"
+}
+```
+
+Response 200
+
+```json
+{
+  "success": true,
+  "message": "Operation completed successfully",
+  "data": {
+    "accessToken": "<accessToken>",
+    "refreshToken": "<refreshToken>",
+    "tokenType": "Bearer",
+    "expiresInSeconds": 900,
+    "user": {
+      "id": "52e82040-c1cc-4523-8821-4356ed7a475a",
+      "name": "Sara",
+      "email": "sara.google@gmail.com",
+      "phone": null,
+      "status": "ACTIVE",
+      "verified": true,
+      "avatarUrl": null,
+      "preferences": {},
+      "createdAt": "2027-01-02T13:57:47.394Z"
+    },
+    "memberships": []
+  },
+  "meta": {
+    "requestId": "df98e6a4-50e9-4ce4-a52c-e605642f2616"
   }
 }
 ```
@@ -265,9 +312,9 @@ Response 200
     "tokenType": "Bearer",
     "expiresInSeconds": 900,
     "user": {
-      "id": "12c8314a-0bc7-44a5-be03-2feffd8c88aa",
+      "id": "8e55d5c9-5537-464a-b2b1-d0002f549b06",
       "name": "New Name",
-      "email": "changed-1798485661200@example.com",
+      "email": "changed-1798898274490@example.com",
       "phone": null,
       "status": "ACTIVE",
       "verified": true,
@@ -276,12 +323,12 @@ Response 200
         "theme": "dark",
         "language": "ar"
       },
-      "createdAt": "2026-12-28T19:21:01.038Z"
+      "createdAt": "2027-01-02T13:57:54.371Z"
     },
     "memberships": []
   },
   "meta": {
-    "requestId": "bc1899fa-3a39-46bc-b99a-b8e3a3460863"
+    "requestId": "77520534-a2a7-4ee1-9379-3236c0e8cb50"
   }
 }
 ```
@@ -311,7 +358,7 @@ Response 200
     "expiresInSeconds": 900
   },
   "meta": {
-    "requestId": "ef1e1b0f-6688-43fb-af36-5dccbc59f378"
+    "requestId": "fc01f461-1f73-450b-b0ca-5bab06c4e896"
   }
 }
 ```
@@ -330,7 +377,7 @@ Response 200
     "loggedOut": true
   },
   "meta": {
-    "requestId": "63841e7d-6dc8-4523-b270-ad1453878aa4"
+    "requestId": "e6df4bdb-67de-4966-bfce-d02dba7c0bb5"
   }
 }
 ```
@@ -349,7 +396,7 @@ Response 200
     "loggedOut": true
   },
   "meta": {
-    "requestId": "47507286-6af3-40cd-a887-7657403f15c0"
+    "requestId": "eb79c57f-0930-4980-a258-86de62fb95be"
   }
 }
 ```
@@ -362,7 +409,7 @@ Request
 
 ```json
 {
-  "email": "user-15-1798485671389@example.com"
+  "email": "user-15-1798898280257@example.com"
 }
 ```
 
@@ -378,7 +425,7 @@ Response 200
     "notice": "If the account exists, a code has been sent"
   },
   "meta": {
-    "requestId": "9da2530d-d51d-4ac7-aea4-8c68b87b5042"
+    "requestId": "a52b736a-1161-4bda-bfcc-3bc6869f773f"
   }
 }
 ```
@@ -407,7 +454,7 @@ Response 200
     "passwordUpdated": true
   },
   "meta": {
-    "requestId": "833cbeeb-979a-4af1-a5db-95f37841573b"
+    "requestId": "13a6eda2-2a44-4802-b5c8-c7f3688c381b"
   }
 }
 ```
@@ -433,26 +480,26 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "542e7637-666c-4ce7-91ae-a7210ae26012",
+    "id": "89822d8a-d57d-462f-b185-dfefd2ad2154",
     "name": "biz",
-    "email": "biz-1-1798485656184@example.com",
+    "email": "biz-1-1798898267983@example.com",
     "phone": null,
     "status": "ACTIVE",
     "verified": true,
-    "avatarUrl": "http://localhost:3000/api/v1/avatars/542e7637-666c-4ce7-91ae-a7210ae26012?exp=1798485959&sig=<redacted>",
+    "avatarUrl": "http://localhost:3000/api/v1/avatars/89822d8a-d57d-462f-b185-dfefd2ad2154?exp=1798898570&sig=<redacted>",
     "preferences": {},
-    "createdAt": "2026-12-28T19:20:56.228Z",
+    "createdAt": "2027-01-02T13:57:48.014Z",
     "memberships": [
       {
-        "membershipId": "22738690-b7ae-40d0-bf46-e8022528f476",
-        "organizationId": "4f7253e6-5688-4225-af49-d02c6208243a",
+        "membershipId": "c8170073-430d-4c60-aa08-0c25716a4d6d",
+        "organizationId": "803baefd-f308-4d51-b876-a1b3c9aa35c5",
         "organizationName": "Business Org",
         "role": "Owner"
       }
     ]
   },
   "meta": {
-    "requestId": "bb28bdd8-af97-4ec2-95f8-897115bacd09"
+    "requestId": "fdbc3459-9bc9-4ca4-9089-1c894ea4b46a"
   }
 }
 ```
@@ -476,18 +523,18 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "12c8314a-0bc7-44a5-be03-2feffd8c88aa",
+    "id": "8e55d5c9-5537-464a-b2b1-d0002f549b06",
     "name": "New Name",
-    "email": "profile-9-1798485660993@example.com",
+    "email": "profile-9-1798898274344@example.com",
     "phone": null,
     "status": "ACTIVE",
     "verified": true,
     "avatarUrl": null,
     "preferences": {},
-    "createdAt": "2026-12-28T19:21:01.038Z"
+    "createdAt": "2027-01-02T13:57:54.371Z"
   },
   "meta": {
-    "requestId": "caad1112-6757-4a88-8e0b-e01527e81a97"
+    "requestId": "7b6d07e3-f28c-48d3-908d-67af88b4a214"
   }
 }
 ```
@@ -503,10 +550,10 @@ Response 201
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "avatarUrl": "http://localhost:3000/api/v1/avatars/542e7637-666c-4ce7-91ae-a7210ae26012?exp=1798485959&sig=<redacted>"
+    "avatarUrl": "http://localhost:3000/api/v1/avatars/89822d8a-d57d-462f-b185-dfefd2ad2154?exp=1798898570&sig=<redacted>"
   },
   "meta": {
-    "requestId": "be42e3d9-f8c2-414e-901f-14c47ae24819"
+    "requestId": "ebcb45a6-7626-412e-9f67-3f5166242ab6"
   }
 }
 ```
@@ -525,7 +572,7 @@ Response 200
     "avatarUrl": null
   },
   "meta": {
-    "requestId": "9f2afc93-67a4-4455-90d7-d0c072b8a995"
+    "requestId": "3a443f10-b2c4-4d90-91b7-7f5531d9b40f"
   }
 }
 ```
@@ -554,7 +601,7 @@ Response 200
     "theme": "dark"
   },
   "meta": {
-    "requestId": "b17f6286-ac8e-4f17-86c1-36eec19c1863"
+    "requestId": "0f7b8190-1663-4ebe-852a-2d24452ee72a"
   }
 }
 ```
@@ -582,7 +629,7 @@ Response 200
     "passwordUpdated": true
   },
   "meta": {
-    "requestId": "e9c25742-8ae5-46bd-b3f9-d2c604ec9f32"
+    "requestId": "f4cc71fe-2eeb-4c9d-a09b-e749884b8e90"
   }
 }
 ```
@@ -595,7 +642,7 @@ Request
 
 ```json
 {
-  "newEmail": "changed-1798485661200@example.com",
+  "newEmail": "changed-1798898274490@example.com",
   "password": "<password>"
 }
 ```
@@ -611,7 +658,7 @@ Response 200
     "expiresInSeconds": 600
   },
   "meta": {
-    "requestId": "050634e2-b4be-4f4e-940e-094184df8ccb"
+    "requestId": "eddade9d-595f-41a1-a2f8-5d8fd6ca6aa4"
   }
 }
 ```
@@ -636,9 +683,9 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "12c8314a-0bc7-44a5-be03-2feffd8c88aa",
+    "id": "8e55d5c9-5537-464a-b2b1-d0002f549b06",
     "name": "New Name",
-    "email": "changed-1798485661200@example.com",
+    "email": "changed-1798898274490@example.com",
     "phone": null,
     "status": "ACTIVE",
     "verified": true,
@@ -647,10 +694,10 @@ Response 200
       "theme": "dark",
       "language": "ar"
     },
-    "createdAt": "2026-12-28T19:21:01.038Z"
+    "createdAt": "2027-01-02T13:57:54.371Z"
   },
   "meta": {
-    "requestId": "29d4f28a-9d3b-4fb8-93a3-916170b71170"
+    "requestId": "8e94364d-3a17-4118-ad29-af7784bd29f9"
   }
 }
 ```
@@ -669,7 +716,7 @@ Response 200
   "message": "Operation completed successfully",
   "data": [
     {
-      "organizationId": "ba1a869c-81da-4f11-9bfe-121885242cef",
+      "organizationId": "59582e9b-dc09-4ad6-989a-e7cf29b548cc",
       "name": "Org A",
       "status": "ACTIVE",
       "logoUrl": null,
@@ -679,7 +726,7 @@ Response 200
     }
   ],
   "meta": {
-    "requestId": "9c61df9f-1191-428f-a419-12d0386e2bfa"
+    "requestId": "cbdb375c-c5e1-456d-829a-8d568e7d1659"
   }
 }
 ```
@@ -693,7 +740,7 @@ Request
 ```json
 {
   "name": "Everything Org",
-  "deviceId": "device-c7cce333-29e1-48af-ad60-2cb0fe922974",
+  "deviceId": "device-d036ae3d-2311-4886-8d38-5715222ffab3",
   "platform": "android"
 }
 ```
@@ -705,15 +752,15 @@ Response 201
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "organizationId": "28d6d97a-a75c-4294-994e-9853ba81ab9c",
+    "organizationId": "4bad94cb-0e8a-4138-a046-63e1d603a88f",
     "name": "Everything Org",
-    "membershipId": "2fb69122-5bc5-4982-a2fe-22972201d2d1",
+    "membershipId": "03ced0a7-25e9-4787-825a-5edce5be5e06",
     "role": "Owner",
     "setupStep": 0,
     "setupCompleted": false
   },
   "meta": {
-    "requestId": "631102ee-7a15-4d2f-a39e-5a144e754a21"
+    "requestId": "af7f57d4-6538-4765-ae02-52a31fc8821b"
   }
 }
 ```
@@ -726,7 +773,7 @@ Request
 
 ```json
 {
-  "organizationId": "5ee65705-287c-4400-8fb3-022f61c6d0a0"
+  "organizationId": "f17b1ac1-7bc9-4a31-a575-9aac8538e95a"
 }
 ```
 
@@ -738,7 +785,7 @@ Response 200
   "message": "Operation completed successfully",
   "data": {
     "organization": {
-      "id": "5ee65705-287c-4400-8fb3-022f61c6d0a0",
+      "id": "f17b1ac1-7bc9-4a31-a575-9aac8538e95a",
       "name": "Org C",
       "businessType": null,
       "email": null,
@@ -752,19 +799,19 @@ Response 200
       "status": "ACTIVE",
       "setupStep": 0,
       "setupCompleted": false,
-      "createdAt": "2026-12-28T19:21:09.048Z",
-      "updatedAt": "2026-12-28T19:21:09.048Z",
+      "createdAt": "2027-01-02T13:57:57.329Z",
+      "updatedAt": "2027-01-02T13:57:57.329Z",
       "taxNumber": null
     },
-    "membershipId": "a22b3d98-86dc-44e7-92ec-c28929b11da8",
+    "membershipId": "ba552b6e-3a50-4bd7-a990-7cd31ffbcf5e",
     "role": "owner",
     "permissions": [
-      "audit.read"
+      "organization.read"
     ],
     "warehouseIds": null
   },
   "meta": {
-    "requestId": "8449cfc0-eab5-493e-8aa3-b7c7ca605b8c"
+    "requestId": "30ec2a73-baf5-483f-b02d-0cadf58d78e0"
   }
 }
 ```
@@ -782,7 +829,7 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "91873f0f-0293-4dd3-bb51-bd28920ce415",
+    "id": "13229b93-03bc-4cb2-b1e2-98950011ce4d",
     "name": "Org B",
     "businessType": null,
     "email": null,
@@ -796,15 +843,15 @@ Response 200
     "status": "ACTIVE",
     "setupStep": 0,
     "setupCompleted": false,
-    "createdAt": "2026-12-28T19:21:08.694Z",
-    "updatedAt": "2026-12-28T19:21:08.694Z",
+    "createdAt": "2027-01-02T13:57:57.102Z",
+    "updatedAt": "2027-01-02T13:57:57.102Z",
     "memberCount": 2,
     "owners": [
       "bob"
     ]
   },
   "meta": {
-    "requestId": "54bbc016-2758-4af0-b7b5-167fa5926e7a"
+    "requestId": "4ea925ed-bc44-4e83-8bd6-37e497bd3bf2"
   }
 }
 ```
@@ -830,7 +877,7 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "28d6d97a-a75c-4294-994e-9853ba81ab9c",
+    "id": "4bad94cb-0e8a-4138-a046-63e1d603a88f",
     "name": "Everything Org",
     "businessType": "Retail",
     "email": null,
@@ -844,12 +891,12 @@ Response 200
     "status": "ACTIVE",
     "setupStep": 0,
     "setupCompleted": false,
-    "createdAt": "2026-12-28T19:21:00.825Z",
-    "updatedAt": "2026-12-28T19:21:01.397Z",
+    "createdAt": "2027-01-02T13:57:54.226Z",
+    "updatedAt": "2027-01-02T13:57:54.616Z",
     "taxNumber": null
   },
   "meta": {
-    "requestId": "1419507b-42c5-40ba-b70e-3c368f91f4cf"
+    "requestId": "6cbe9dc1-93f8-48fb-9ea6-9020545058f9"
   }
 }
 ```
@@ -873,7 +920,7 @@ Response 200
     "preventSelfApproval": true
   },
   "meta": {
-    "requestId": "36bc263c-9438-4b86-a86e-6a0cf05b2d8a"
+    "requestId": "e37d01d5-5fbc-4c9f-9c09-5f3350a0985e"
   }
 }
 ```
@@ -902,7 +949,7 @@ Response 200
     "preventSelfApproval": true
   },
   "meta": {
-    "requestId": "2a93dcfb-206b-4517-89d2-00559ffd8004"
+    "requestId": "cfd2126f-5f3e-4896-a1d6-a96e13e86f93"
   }
 }
 ```
@@ -932,7 +979,7 @@ Response 200
     "setupCompleted": false
   },
   "meta": {
-    "requestId": "07855cbe-73da-46a1-96c7-97abeba96c7d"
+    "requestId": "311a1ce8-cf4b-4bfe-9dd9-4f763cdf8202"
   }
 }
 ```
@@ -953,20 +1000,20 @@ Response 200
   "message": "Operation completed successfully",
   "data": [
     {
-      "id": "fdf6d891-d607-46ee-b8a8-4f137e98c176",
-      "organizationId": "5ee65705-287c-4400-8fb3-022f61c6d0a0",
-      "actorUserId": "a0c34f42-b2c7-4ead-ae3f-a3635cc5bd38",
+      "id": "c8e92bca-12fe-4f21-a2ea-a36b0acb70e9",
+      "organizationId": "f17b1ac1-7bc9-4a31-a575-9aac8538e95a",
+      "actorUserId": "4c79e1cd-3b90-4c12-ac8c-87adf6f65e54",
       "action": "organization.created",
       "entity": "organization",
-      "entityId": "5ee65705-287c-4400-8fb3-022f61c6d0a0",
+      "entityId": "f17b1ac1-7bc9-4a31-a575-9aac8538e95a",
       "metadata": {},
-      "requestId": "146dada7-69e8-4eb9-bcbd-9aa2bb1b7446",
+      "requestId": "62ee7b69-c6c9-42d4-a8f9-4669d3546c11",
       "ip": "10.0.0.27",
-      "createdAt": "2026-12-28T19:21:09.091Z"
+      "createdAt": "2027-01-02T13:57:57.357Z"
     }
   ],
   "meta": {
-    "requestId": "b5236c5e-7ff5-49c0-95eb-4d0c4f3a4e68",
+    "requestId": "af8640ca-da36-43ac-99eb-075c2495a6bd",
     "page": 1,
     "limit": 20,
     "total": 1,
@@ -985,7 +1032,7 @@ Request
 
 ```json
 {
-  "membershipId": "74b60193-5ad7-402a-a86f-3206560f7ca2",
+  "membershipId": "046737c6-81ce-45bf-8e07-40b3ad232de0",
   "password": "<password>"
 }
 ```
@@ -997,10 +1044,10 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "ownerMembershipId": "74b60193-5ad7-402a-a86f-3206560f7ca2"
+    "ownerMembershipId": "046737c6-81ce-45bf-8e07-40b3ad232de0"
   },
   "meta": {
-    "requestId": "c9582ddd-d13b-4848-9866-04020e958a31"
+    "requestId": "2fc9fceb-9c12-4c0f-a54e-928fe6f773de"
   }
 }
 ```
@@ -1021,20 +1068,20 @@ Response 200
   "message": "Operation completed successfully",
   "data": [
     {
-      "id": "f04aef68-dd23-4932-9ab4-8cf613f579ab",
+      "id": "91b261c7-3ae5-41fc-b8d8-c46e20d3676e",
       "key": "accountant",
       "name": "Accountant",
       "description": null,
       "isSystem": true,
       "allWarehouses": true,
       "permissions": [
-        "inventory.read"
+        "organization.read"
       ],
       "memberCount": 0
     }
   ],
   "meta": {
-    "requestId": "ec4e5331-7ca6-4422-86c6-907ea46b83b0"
+    "requestId": "e439b844-0410-4b1a-a6c6-7961afdfbcd9"
   }
 }
 ```
@@ -1063,21 +1110,21 @@ Response 201
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "3813bfd6-456e-460c-b605-bb185743a087",
-    "organizationId": "9af9ee67-edcd-472d-ab8b-43f2dfdceffe",
+    "id": "d9134aa7-b16c-4a9e-acf4-f61cabb4562c",
+    "organizationId": "be72ceb1-5f25-4e2a-ab08-fb27938f5b08",
     "key": null,
     "name": "Site lead",
     "description": null,
     "isSystem": false,
     "allWarehouses": false,
-    "createdAt": "2026-12-28T19:21:13.689Z",
-    "updatedAt": "2026-12-28T19:21:13.689Z",
+    "createdAt": "2027-01-02T13:57:59.026Z",
+    "updatedAt": "2027-01-02T13:57:59.026Z",
     "permissions": [
       "employee.read"
     ]
   },
   "meta": {
-    "requestId": "ded6a452-f25d-45a2-be60-aac0715e2825"
+    "requestId": "5c78be96-7930-4ed8-802d-a73e5f9b6226"
   }
 }
 ```
@@ -1098,7 +1145,7 @@ Response 200
     "organization.read"
   ],
   "meta": {
-    "requestId": "6e1546f0-8edc-4320-962a-0a37b4003bb0"
+    "requestId": "2619bcbe-5170-4c3e-b6e1-4661b5dabc84"
   }
 }
 ```
@@ -1124,21 +1171,21 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "6ba44a7b-e176-4fde-b5a2-a23b6bb80196",
-    "organizationId": "28d6d97a-a75c-4294-994e-9853ba81ab9c",
+    "id": "1fdca47b-cfcb-4558-abee-d852aaf5a641",
+    "organizationId": "4bad94cb-0e8a-4138-a046-63e1d603a88f",
     "key": null,
     "name": "Clerk",
     "description": "Reads products",
     "isSystem": false,
     "allWarehouses": false,
-    "createdAt": "2026-12-28T19:21:01.473Z",
-    "updatedAt": "2026-12-28T19:21:01.493Z",
+    "createdAt": "2027-01-02T13:57:54.673Z",
+    "updatedAt": "2027-01-02T13:57:54.687Z",
     "permissions": [
       "product.read"
     ]
   },
   "meta": {
-    "requestId": "963acc81-f221-4e4c-bf06-4dea40dc0159"
+    "requestId": "a1aa7d2b-6123-49f9-9eb6-36944e3d90f9"
   }
 }
 ```
@@ -1159,7 +1206,7 @@ Response 200
     "deleted": true
   },
   "meta": {
-    "requestId": "2262308f-bf50-4c48-b58f-4d71efb8a90c"
+    "requestId": "e072b907-8f22-41f5-b4af-c30c9bfefc04"
   }
 }
 ```
@@ -1182,20 +1229,20 @@ Response 200
   "message": "Operation completed successfully",
   "data": [
     {
-      "membershipId": "2fb69122-5bc5-4982-a2fe-22972201d2d1",
-      "userId": "c7cce333-29e1-48af-ad60-2cb0fe922974",
+      "membershipId": "03ced0a7-25e9-4787-825a-5edce5be5e06",
+      "userId": "d036ae3d-2311-4886-8d38-5715222ffab3",
       "name": "all",
-      "email": "all-1-1798485660746@example.com",
+      "email": "all-1-1798898274046@example.com",
       "phone": null,
-      "roleId": "5af50ca4-129b-4efe-b280-01f16fa888dd",
+      "roleId": "40e477d2-a38d-45bb-b0ea-8c018ff1e3e4",
       "role": "Admin",
       "status": "ACTIVE",
-      "joinedAt": "2026-12-28T19:21:00.851Z",
+      "joinedAt": "2027-01-02T13:57:54.249Z",
       "warehouseIds": []
     }
   ],
   "meta": {
-    "requestId": "4664b36f-93cb-4a5f-bce7-9429489a12b7",
+    "requestId": "9ad0a083-9148-4c02-aaec-34cd26f60e3f",
     "page": 1,
     "limit": 20,
     "total": 2,
@@ -1217,33 +1264,33 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "membershipId": "74b60193-5ad7-402a-a86f-3206560f7ca2",
-    "userId": "46143fd4-c9ab-41a5-b696-52f71c27dc18",
+    "membershipId": "046737c6-81ce-45bf-8e07-40b3ad232de0",
+    "userId": "db3e319c-51c5-4dc9-a909-f1c47b3de600",
     "name": "admin",
-    "email": "admin-41-1798485661708@example.com",
+    "email": "admin-41-1798898274824@example.com",
     "phone": null,
-    "roleId": "5af50ca4-129b-4efe-b280-01f16fa888dd",
+    "roleId": "40e477d2-a38d-45bb-b0ea-8c018ff1e3e4",
     "role": "Admin",
     "status": "ACTIVE",
-    "joinedAt": "2026-12-28T19:21:01.857Z",
+    "joinedAt": "2027-01-02T13:57:54.916Z",
     "warehouseIds": [],
     "activity": [
       {
-        "id": "e1791ca9-bbc8-4320-b3ca-d6857c70f4e1",
-        "organizationId": "28d6d97a-a75c-4294-994e-9853ba81ab9c",
-        "actorUserId": "46143fd4-c9ab-41a5-b696-52f71c27dc18",
+        "id": "ac435220-9bb5-4a2c-856b-a1d7fc8920a8",
+        "organizationId": "4bad94cb-0e8a-4138-a046-63e1d603a88f",
+        "actorUserId": "db3e319c-51c5-4dc9-a909-f1c47b3de600",
         "action": "invitation.accepted",
         "entity": "membership",
-        "entityId": "74b60193-5ad7-402a-a86f-3206560f7ca2",
+        "entityId": "046737c6-81ce-45bf-8e07-40b3ad232de0",
         "metadata": {},
-        "requestId": "2418f4a2-007e-4afc-bb16-c1f07c4bf097",
+        "requestId": "eddb90ba-6d41-4d4e-8aff-b90fe2063dd8",
         "ip": "10.0.0.46",
-        "createdAt": "2026-12-28T19:21:01.863Z"
+        "createdAt": "2027-01-02T13:57:54.920Z"
       }
     ]
   },
   "meta": {
-    "requestId": "93f76555-49d8-4187-a17e-4570380edff2"
+    "requestId": "e883709d-393e-4c3a-9e65-3c62f4492b17"
   }
 }
 ```
@@ -1259,7 +1306,7 @@ Request
 ```json
 {
   "warehouseIds": [
-    "79514e5d-f16d-4470-8470-729c15ae7127"
+    "16356586-2db3-431c-8d37-b2536c2bc307"
   ]
 }
 ```
@@ -1271,13 +1318,13 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "membershipId": "ec5df003-6060-419d-ac14-430217bafb6c",
-    "roleId": "6536ec85-3b66-4178-be31-648387d8f3f8",
+    "membershipId": "69320069-8e0c-4e9c-9cc5-a9cca3019c17",
+    "roleId": "1e38e8d9-a33b-4317-b4ac-7c2a0cd40237",
     "role": "Exporter",
     "status": "ACTIVE"
   },
   "meta": {
-    "requestId": "b7a05c7d-4e38-404b-a1d0-798a3af11817"
+    "requestId": "5ec5165d-1f1c-4e63-9ec8-78e6ddf9b25e"
   }
 }
 ```
@@ -1300,19 +1347,19 @@ Response 200
   "message": "Operation completed successfully",
   "data": [
     {
-      "id": "0e2af315-f15e-4519-aa8e-4c086a935dac",
-      "email": "invitee-34-1798485661528@example.com",
-      "roleId": "7b10c325-4d57-4942-ad5b-dab08ea8c77d",
+      "id": "36a5c438-38b3-4e00-924e-b6bf4a656065",
+      "email": "invitee-34-1798898274711@example.com",
+      "roleId": "0908c95e-e7fb-41b6-b337-550f6e44c4e5",
       "role": "Viewer",
       "warehouseIds": [],
       "status": "PENDING",
-      "expiresAt": "2027-01-04T19:21:01.647Z",
-      "createdAt": "2026-12-28T19:21:01.648Z",
+      "expiresAt": "2027-01-09T13:57:54.777Z",
+      "createdAt": "2027-01-02T13:57:54.777Z",
       "acceptedAt": null
     }
   ],
   "meta": {
-    "requestId": "ec5defc4-6d04-4297-842d-52bca397a401",
+    "requestId": "b1b58487-9f5a-4b34-a7ef-253235353174",
     "page": 1,
     "limit": 20,
     "total": 1,
@@ -1331,10 +1378,10 @@ Request
 
 ```json
 {
-  "email": "exporter-36-1798485674167@example.com",
-  "roleId": "6536ec85-3b66-4178-be31-648387d8f3f8",
+  "email": "exporter-36-1798898279318@example.com",
+  "roleId": "1e38e8d9-a33b-4317-b4ac-7c2a0cd40237",
   "warehouseIds": [
-    "79514e5d-f16d-4470-8470-729c15ae7127"
+    "16356586-2db3-431c-8d37-b2536c2bc307"
   ]
 }
 ```
@@ -1346,13 +1393,13 @@ Response 201
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "f46a6c11-6e6f-4f8b-92b7-cbf80f25e681",
+    "id": "9f96b156-f764-41e2-9d50-afd865f09225",
     "status": "PENDING",
-    "expiresAt": "2027-01-04T19:21:14.296Z",
+    "expiresAt": "2027-01-09T13:57:59.393Z",
     "email": "e***@example.com"
   },
   "meta": {
-    "requestId": "ae9af036-5cd0-4416-87fa-1fa729c1939a"
+    "requestId": "64529d77-87cf-468c-8aff-96d73601e9ab"
   }
 }
 ```
@@ -1370,11 +1417,11 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "0e2af315-f15e-4519-aa8e-4c086a935dac",
-    "expiresAt": "2027-01-04T19:21:01.685Z"
+    "id": "36a5c438-38b3-4e00-924e-b6bf4a656065",
+    "expiresAt": "2027-01-09T13:57:54.806Z"
   },
   "meta": {
-    "requestId": "75522158-2c68-4aa0-9daf-bf083c4f774a"
+    "requestId": "a2278cd0-da2c-445c-a2af-bd39f5ca593e"
   }
 }
 ```
@@ -1392,11 +1439,11 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "caccd650-2083-4449-a5bf-c73bdf70d140",
+    "id": "c459aa73-fa74-4a2d-a262-83a6cd85efc2",
     "status": "CANCELLED"
   },
   "meta": {
-    "requestId": "f596e6b2-18e1-452c-8e2a-f6d4118dbc83"
+    "requestId": "f8179c17-c35d-403b-b2f2-ef09c6bb990b"
   }
 }
 ```
@@ -1423,10 +1470,10 @@ Response 200
     "organizationName": "Everything Org",
     "role": "Viewer",
     "email": "i***@example.com",
-    "expiresAt": "2027-01-04T19:21:01.685Z"
+    "expiresAt": "2027-01-09T13:57:54.806Z"
   },
   "meta": {
-    "requestId": "ad5a88b6-4235-4b9d-ab24-f9df74f768d9"
+    "requestId": "19c90fee-0ee7-4fc1-95c9-0f9ebb9c7fe6"
   }
 }
 ```
@@ -1450,13 +1497,13 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "organizationId": "28d6d97a-a75c-4294-994e-9853ba81ab9c",
+    "organizationId": "4bad94cb-0e8a-4138-a046-63e1d603a88f",
     "organizationName": "Everything Org",
     "role": "Inventory Manager",
-    "membershipId": "625ea159-4385-4948-94f9-87e6c8e22711"
+    "membershipId": "3c1fcc9d-e7d4-44a0-a773-faa4389e3872"
   },
   "meta": {
-    "requestId": "028bb34c-e4b7-43c3-be53-6aa3fee9fc1d"
+    "requestId": "de02e6cc-a963-4c4e-b65f-8b650d0ebfcf"
   }
 }
 ```
@@ -1479,7 +1526,7 @@ Response 200
   "message": "Operation completed successfully",
   "data": [
     {
-      "id": "2734192a-e0a1-46c4-aece-07e202f06e92",
+      "id": "ee0610f3-860d-428c-a82b-92b1632250fe",
       "name": "W0",
       "code": "W0",
       "address": null,
@@ -1491,15 +1538,15 @@ Response 200
       "email": null,
       "status": "ACTIVE",
       "version": 1,
-      "createdAt": "2026-12-28T19:21:05.769Z",
-      "updatedAt": "2026-12-28T19:21:05.769Z",
+      "createdAt": "2027-01-02T13:57:51.989Z",
+      "updatedAt": "2027-01-02T13:57:51.989Z",
       "manager": null,
       "productCount": 0,
       "totalQuantity": "0"
     }
   ],
   "meta": {
-    "requestId": "d709de25-d44f-42c4-9806-6fc281313781",
+    "requestId": "3557f306-e2fe-43dd-8fed-6c0cf223ddf5",
     "page": 1,
     "limit": 20,
     "total": 6,
@@ -1530,7 +1577,7 @@ Response 201
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "7f705023-47ed-4eed-8c16-4a7abbdbb7e8",
+    "id": "c5bc7990-05a6-4cca-a90c-b2b16b916e57",
     "name": "Spare",
     "code": "SPARE",
     "address": null,
@@ -1542,12 +1589,12 @@ Response 201
     "email": null,
     "status": "ACTIVE",
     "version": 1,
-    "createdAt": "2026-12-28T19:21:00.905Z",
-    "updatedAt": "2026-12-28T19:21:00.905Z",
+    "createdAt": "2027-01-02T13:57:54.290Z",
+    "updatedAt": "2027-01-02T13:57:54.290Z",
     "manager": null
   },
   "meta": {
-    "requestId": "317443ad-78a6-44b7-962d-bd479aff1cce"
+    "requestId": "8b3a983a-bc30-46f4-9b32-84907019bba7"
   }
 }
 ```
@@ -1565,7 +1612,7 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "07b1e0ae-7280-4043-9f10-a0db6a593d17",
+    "id": "55671ef7-2dee-4cbf-9eb8-c8d648434915",
     "name": "Second",
     "code": "SEC",
     "address": null,
@@ -1577,31 +1624,31 @@ Response 200
     "email": null,
     "status": "ACTIVE",
     "version": 1,
-    "createdAt": "2026-12-28T19:20:56.528Z",
-    "updatedAt": "2026-12-28T19:20:56.528Z",
+    "createdAt": "2027-01-02T13:57:48.247Z",
+    "updatedAt": "2027-01-02T13:57:48.247Z",
     "manager": null,
     "productCount": 1,
     "totalQuantity": "30",
     "employees": [
       {
-        "membershipId": "83ad0e0d-c2fc-4a5d-83d6-73c61a971bdf",
+        "membershipId": "8a8faea8-e37f-45b7-9eb6-9f36d37d3b07",
         "name": "warehouse_employee",
         "role": "Warehouse Employee"
       }
     ],
     "recentMovements": [
       {
-        "transactionId": "bad61b54-471f-40c6-904c-1ff656a7581a",
+        "transactionId": "1d98e9c1-1745-446d-bc72-a046b4b238ff",
         "number": "TRX-000012",
         "type": "TRANSFER_RECEIPT",
-        "occurredAt": "2026-12-28T19:20:57.827Z",
+        "occurredAt": "2027-01-02T13:57:49.158Z",
         "productName": "Widget",
         "quantity": "18"
       }
     ]
   },
   "meta": {
-    "requestId": "08d2fbb8-84ce-49b1-bcac-ddf6123611fe"
+    "requestId": "179c982c-7a09-4227-b717-d45eacc2c280"
   }
 }
 ```
@@ -1628,7 +1675,7 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "7f705023-47ed-4eed-8c16-4a7abbdbb7e8",
+    "id": "c5bc7990-05a6-4cca-a90c-b2b16b916e57",
     "name": "Spare",
     "code": "SPARE",
     "address": null,
@@ -1640,12 +1687,12 @@ Response 200
     "email": null,
     "status": "ACTIVE",
     "version": 2,
-    "createdAt": "2026-12-28T19:21:00.905Z",
-    "updatedAt": "2026-12-28T19:21:02.071Z",
+    "createdAt": "2027-01-02T13:57:54.290Z",
+    "updatedAt": "2027-01-02T13:57:55.065Z",
     "manager": null
   },
   "meta": {
-    "requestId": "c50ae0ec-f265-4871-970a-5acecd37ca07"
+    "requestId": "bde3da36-012f-45fe-bedb-d51222ab784a"
   }
 }
 ```
@@ -1663,11 +1710,11 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "7f705023-47ed-4eed-8c16-4a7abbdbb7e8",
+    "id": "c5bc7990-05a6-4cca-a90c-b2b16b916e57",
     "status": "ARCHIVED"
   },
   "meta": {
-    "requestId": "28e5f274-f28f-42ce-b595-2d67b6a37b3c"
+    "requestId": "f3497b1e-8730-42a1-b0b5-f213df7f5cda"
   }
 }
 ```
@@ -1688,7 +1735,7 @@ Response 200
   "message": "Operation completed successfully",
   "data": [
     {
-      "id": "df2c380d-0b30-4c89-90c9-d4fe32bcb57f",
+      "id": "1a7e54cd-cfe6-488a-89ff-ce5a2f135157",
       "parentId": null,
       "type": "ZONE",
       "name": "Zone A",
@@ -1700,7 +1747,7 @@ Response 200
     }
   ],
   "meta": {
-    "requestId": "95b58499-6689-480a-bf72-86d6f81ffb12"
+    "requestId": "d618d953-b647-4554-8801-52ef736be87c"
   }
 }
 ```
@@ -1728,20 +1775,20 @@ Response 201
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "df2c380d-0b30-4c89-90c9-d4fe32bcb57f",
-    "organizationId": "28d6d97a-a75c-4294-994e-9853ba81ab9c",
-    "warehouseId": "7f705023-47ed-4eed-8c16-4a7abbdbb7e8",
+    "id": "1a7e54cd-cfe6-488a-89ff-ce5a2f135157",
+    "organizationId": "4bad94cb-0e8a-4138-a046-63e1d603a88f",
+    "warehouseId": "c5bc7990-05a6-4cca-a90c-b2b16b916e57",
     "parentId": null,
     "type": "ZONE",
     "name": "Zone A",
     "code": "A",
     "capacity": null,
     "status": "ACTIVE",
-    "createdAt": "2026-12-28T19:21:02.091Z",
-    "updatedAt": "2026-12-28T19:21:02.091Z"
+    "createdAt": "2027-01-02T13:57:55.078Z",
+    "updatedAt": "2027-01-02T13:57:55.078Z"
   },
   "meta": {
-    "requestId": "0a678844-7966-4ac7-a1d7-84a665bc7fd1"
+    "requestId": "6fd199f1-fb42-487b-b34f-d8d9d534567d"
   }
 }
 ```
@@ -1759,7 +1806,7 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "df2c380d-0b30-4c89-90c9-d4fe32bcb57f",
+    "id": "1a7e54cd-cfe6-488a-89ff-ce5a2f135157",
     "parentId": null,
     "type": "ZONE",
     "name": "Zone A",
@@ -1772,7 +1819,7 @@ Response 200
     "activity": []
   },
   "meta": {
-    "requestId": "7279ec68-eb3f-4fa3-9fb5-021e96e10883"
+    "requestId": "8af6dfba-3027-437a-8c16-ca6a10fd0ec3"
   }
 }
 ```
@@ -1798,20 +1845,20 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "df2c380d-0b30-4c89-90c9-d4fe32bcb57f",
-    "organizationId": "28d6d97a-a75c-4294-994e-9853ba81ab9c",
-    "warehouseId": "7f705023-47ed-4eed-8c16-4a7abbdbb7e8",
+    "id": "1a7e54cd-cfe6-488a-89ff-ce5a2f135157",
+    "organizationId": "4bad94cb-0e8a-4138-a046-63e1d603a88f",
+    "warehouseId": "c5bc7990-05a6-4cca-a90c-b2b16b916e57",
     "parentId": null,
     "type": "ZONE",
     "name": "Zone 1",
     "code": "A",
     "capacity": null,
     "status": "ACTIVE",
-    "createdAt": "2026-12-28T19:21:02.091Z",
-    "updatedAt": "2026-12-28T19:21:02.144Z"
+    "createdAt": "2027-01-02T13:57:55.078Z",
+    "updatedAt": "2027-01-02T13:57:55.114Z"
   },
   "meta": {
-    "requestId": "e2fad047-dd3f-43ae-873a-c46d88e0c8f4"
+    "requestId": "ea92a52c-36f5-49bf-ab4f-0aaf2a2bad42"
   }
 }
 ```
@@ -1832,14 +1879,14 @@ Response 200
   "message": "Operation completed successfully",
   "data": [
     {
-      "id": "1b126799-bf31-4831-98b9-a8457855f967",
+      "id": "d5d78696-73b6-4a53-b089-ca2941c0c1d1",
       "name": "Tools",
       "description": null,
       "productCount": 0
     }
   ],
   "meta": {
-    "requestId": "ee455cfb-3e46-495e-a4cd-5887de779bd2",
+    "requestId": "230a973c-8c3f-40cf-937c-d0a1b224913c",
     "page": 1,
     "limit": 20,
     "total": 1,
@@ -1869,12 +1916,12 @@ Response 201
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "1b126799-bf31-4831-98b9-a8457855f967",
+    "id": "d5d78696-73b6-4a53-b089-ca2941c0c1d1",
     "name": "Tools",
     "description": null
   },
   "meta": {
-    "requestId": "aedb6d98-38cc-469e-bb97-42ddbb2d67ed"
+    "requestId": "c1e0a3ca-b572-457a-a34f-0f1dfe69eb58"
   }
 }
 ```
@@ -1900,12 +1947,12 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "1b126799-bf31-4831-98b9-a8457855f967",
+    "id": "d5d78696-73b6-4a53-b089-ca2941c0c1d1",
     "name": "Hand tools",
     "description": null
   },
   "meta": {
-    "requestId": "c75ac9ac-2edd-4ad6-bbb0-28a9878c4a8e"
+    "requestId": "6a2f9304-78a3-4f14-831b-c8f5939e23df"
   }
 }
 ```
@@ -1928,7 +1975,7 @@ Response 200
     "deleted": true
   },
   "meta": {
-    "requestId": "d8124293-21a0-498c-bf25-9a328d888487"
+    "requestId": "41974b36-245f-4513-bcab-e0de9d077ed9"
   }
 }
 ```
@@ -1951,7 +1998,7 @@ Response 200
   "message": "Operation completed successfully",
   "data": [
     {
-      "id": "ff0fee90-4228-4ecc-9c25-eaf50c4cf6ff",
+      "id": "b7ffb4ca-8d93-4909-8bff-00808768a21f",
       "name": "Acme",
       "companyName": null,
       "phone": null,
@@ -1960,14 +2007,14 @@ Response 200
       "taxNumber": null,
       "notes": null,
       "status": "ACTIVE",
-      "createdAt": "2026-12-28T19:21:00.989Z",
-      "updatedAt": "2026-12-28T19:21:00.989Z",
+      "createdAt": "2027-01-02T13:57:54.341Z",
+      "updatedAt": "2027-01-02T13:57:54.341Z",
       "productCount": 0,
       "orderCount": 0
     }
   ],
   "meta": {
-    "requestId": "48d7c1a5-3213-49ba-9681-e700699884ef",
+    "requestId": "0ed350e5-d411-404e-b3c5-b0627ee42e93",
     "page": 1,
     "limit": 20,
     "total": 1,
@@ -1997,7 +2044,7 @@ Response 201
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "69a8d535-db33-4e88-8196-5a66aa5fac56",
+    "id": "a4899c98-43a8-497d-a9aa-80f95e0661bf",
     "name": "Acme Supplies",
     "companyName": null,
     "phone": null,
@@ -2006,11 +2053,11 @@ Response 201
     "taxNumber": null,
     "notes": null,
     "status": "ACTIVE",
-    "createdAt": "2026-12-28T19:20:56.610Z",
-    "updatedAt": "2026-12-28T19:20:56.610Z"
+    "createdAt": "2027-01-02T13:57:48.303Z",
+    "updatedAt": "2027-01-02T13:57:48.303Z"
   },
   "meta": {
-    "requestId": "ecf1a121-a54f-4267-a558-03e48888cbf2"
+    "requestId": "aada74e0-9cdf-41a4-be37-31d8507093f6"
   }
 }
 ```
@@ -2030,7 +2077,7 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "69a8d535-db33-4e88-8196-5a66aa5fac56",
+    "id": "a4899c98-43a8-497d-a9aa-80f95e0661bf",
     "name": "Acme Supplies",
     "companyName": null,
     "phone": null,
@@ -2039,20 +2086,20 @@ Response 200
     "taxNumber": null,
     "notes": null,
     "status": "ACTIVE",
-    "createdAt": "2026-12-28T19:20:56.610Z",
-    "updatedAt": "2026-12-28T19:20:56.610Z",
+    "createdAt": "2027-01-02T13:57:48.303Z",
+    "updatedAt": "2027-01-02T13:57:48.303Z",
     "productCount": 0,
     "orderCount": 1,
     "products": [],
     "purchaseHistory": {
       "orders": [
         {
-          "id": "dfaa1c6b-6053-44d0-aa94-6b27d3f06e7d",
+          "id": "40a643e1-56ef-4171-b120-54af4b613709",
           "number": "PO-000001",
           "status": "RECEIVED",
           "total": "1026",
           "currency": "EGP",
-          "orderDate": "2026-12-28T19:20:58.728Z"
+          "orderDate": "2027-01-02T13:57:49.784Z"
         }
       ],
       "total": 1,
@@ -2062,7 +2109,7 @@ Response 200
     }
   },
   "meta": {
-    "requestId": "e8a7115a-33d4-44d5-bd3d-e3299b4361ba"
+    "requestId": "dab31f67-3273-4f9d-a141-3c22c53c5b68"
   }
 }
 ```
@@ -2088,7 +2135,7 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "ff0fee90-4228-4ecc-9c25-eaf50c4cf6ff",
+    "id": "b7ffb4ca-8d93-4909-8bff-00808768a21f",
     "name": "Acme",
     "companyName": null,
     "phone": null,
@@ -2097,11 +2144,11 @@ Response 200
     "taxNumber": null,
     "notes": "Pays in 30 days",
     "status": "ACTIVE",
-    "createdAt": "2026-12-28T19:21:00.989Z",
-    "updatedAt": "2026-12-28T19:21:02.288Z"
+    "createdAt": "2027-01-02T13:57:54.341Z",
+    "updatedAt": "2027-01-02T13:57:55.233Z"
   },
   "meta": {
-    "requestId": "8f80bd60-8184-4d39-9bb5-0fc9148c546b"
+    "requestId": "8a474115-6fa2-49b1-a340-7e403912fd55"
   }
 }
 ```
@@ -2119,7 +2166,7 @@ Request
 ```json
 {
   "purpose": "PRODUCT_IMAGE",
-  "entityId": "37b7727f-646e-4f2c-8410-5dae0e1ad555"
+  "entityId": "963e527a-a0de-4b5c-8efa-21c3642a88d1"
 }
 ```
 
@@ -2130,14 +2177,14 @@ Response 201
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "30269d13-810e-4fb0-ab77-000a350daf0f",
+    "id": "01070b6c-e201-40b2-a371-46600e342a66",
     "name": "photo.png",
     "mimeType": "image/png",
     "size": 40,
-    "url": "http://localhost:3000/api/v1/files/download/30269d13-810e-4fb0-ab77-000a350daf0f?exp=1798485959&sig=<redacted>"
+    "url": "http://localhost:3000/api/v1/files/download/01070b6c-e201-40b2-a371-46600e342a66?exp=1798898570&sig=<redacted>"
   },
   "meta": {
-    "requestId": "c96b3b4a-5dfc-419f-b520-61f7b64b1fd3"
+    "requestId": "0eb0a9a1-81ae-4b05-8d83-758c46adbf41"
   }
 }
 ```
@@ -2158,16 +2205,16 @@ Response 200
   "message": "Operation completed successfully",
   "data": [
     {
-      "id": "145b405c-752f-49b6-883c-924e4c3909d8",
+      "id": "e3c7bafd-32cc-433c-8d87-c640ce0f634d",
       "name": "w.png",
       "mimeType": "image/png",
       "size": 40,
-      "createdAt": "2026-12-28T19:21:02.438Z",
-      "url": "http://localhost:3000/api/v1/files/download/145b405c-752f-49b6-883c-924e4c3909d8?exp=1798485962&sig=<redacted>"
+      "createdAt": "2027-01-02T13:57:55.340Z",
+      "url": "http://localhost:3000/api/v1/files/download/e3c7bafd-32cc-433c-8d87-c640ce0f634d?exp=1798898575&sig=<redacted>"
     }
   ],
   "meta": {
-    "requestId": "b272e370-1dd0-4992-bf08-3becd4c30b75"
+    "requestId": "6515ac8c-953b-482c-8fa0-b4f8b0893b47"
   }
 }
 ```
@@ -2185,13 +2232,13 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "url": "http://localhost:3000/api/v1/files/download/145b405c-752f-49b6-883c-924e4c3909d8?exp=1798485962&sig=<redacted>",
+    "url": "http://localhost:3000/api/v1/files/download/e3c7bafd-32cc-433c-8d87-c640ce0f634d?exp=1798898575&sig=<redacted>",
     "expiresInSeconds": 300,
     "name": "w.png",
     "mimeType": "image/png"
   },
   "meta": {
-    "requestId": "92ed0719-f3dd-4803-b04a-7463644ca34b"
+    "requestId": "0c111474-d680-4ea2-9700-df07202e2bc7"
   }
 }
 ```
@@ -2222,7 +2269,7 @@ Response 200
   "message": "Operation completed successfully",
   "data": [],
   "meta": {
-    "requestId": "03d61db2-5058-43d4-b5a8-f9975b2aa302",
+    "requestId": "c6d45029-60a4-4f38-b431-050959afd45a",
     "page": 1,
     "limit": 20,
     "total": 0,
@@ -2246,7 +2293,7 @@ Request
   "barcode": "<barcode>",
   "minStock": 5,
   "openingStock": {
-    "warehouseId": "d29c1806-a957-41ab-8a27-a83aa34979ae",
+    "warehouseId": "5c973185-02b6-4888-bc99-99a8b60a1bb9",
     "quantity": 100
   }
 }
@@ -2259,7 +2306,7 @@ Response 201
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "37b7727f-646e-4f2c-8410-5dae0e1ad555",
+    "id": "963e527a-a0de-4b5c-8efa-21c3642a88d1",
     "name": "Widget",
     "sku": "W-1",
     "barcode": "<barcode>",
@@ -2281,7 +2328,7 @@ Response 201
     "openingTransactionNumber": "TRX-000001"
   },
   "meta": {
-    "requestId": "18d29060-6fec-4e42-816d-84d21a6f7ad7"
+    "requestId": "358b0619-4fd8-4bcf-b0e1-d07d6e830a00"
   }
 }
 ```
@@ -2301,7 +2348,7 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "d5605636-cfad-4c7d-8195-f7c07022abdc",
+    "id": "e2bca8df-519f-4592-ac69-cff24b200a99",
     "name": "Widget",
     "sku": "W-1",
     "barcode": "<barcode>",
@@ -2322,7 +2369,7 @@ Response 200
     "stockStatus": "IN_STOCK",
     "warehouses": [
       {
-        "warehouseId": "03412a35-9327-491c-9c4e-279fcd9c8f71",
+        "warehouseId": "c2078797-f582-4af4-a3b8-d4bae80d6f78",
         "warehouseName": "Main",
         "onHand": "100",
         "reserved": "0",
@@ -2340,7 +2387,7 @@ Response 200
     }
   },
   "meta": {
-    "requestId": "16ccd331-bc65-46fb-a5d7-135459ece025"
+    "requestId": "a879495d-a9fb-431b-950e-46ffcd1b4ef0"
   }
 }
 ```
@@ -2360,7 +2407,7 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "6d7ba2dd-a440-4a15-bf8b-01d2abde1575",
+    "id": "78028ecf-702b-455e-8b4b-b4c722265c44",
     "name": "Bolt",
     "sku": "BOLT",
     "barcode": null,
@@ -2381,7 +2428,7 @@ Response 200
     "stockStatus": "LOW_STOCK",
     "warehouses": [
       {
-        "warehouseId": "d29c1806-a957-41ab-8a27-a83aa34979ae",
+        "warehouseId": "5c973185-02b6-4888-bc99-99a8b60a1bb9",
         "warehouseName": "Main",
         "onHand": "100",
         "reserved": "0",
@@ -2393,17 +2440,17 @@ Response 200
     ],
     "recentMovements": [
       {
-        "transactionId": "cbddc6e6-39b6-44ec-b2f5-fb0e93d5722d",
+        "transactionId": "62473174-42c8-4fe8-a5df-acd3be5eca85",
         "number": "TRX-000020",
         "type": "STOCK_OUT",
-        "occurredAt": "2026-12-28T19:20:59.879Z",
+        "occurredAt": "2027-01-02T13:57:50.649Z",
         "warehouseName": "Second",
         "quantity": "-15"
       }
     ]
   },
   "meta": {
-    "requestId": "606d4b09-5090-4912-b1b2-96d9abd60de8"
+    "requestId": "f3812b2d-7f7e-4e22-a065-afdff0b8287e"
   }
 }
 ```
@@ -2430,7 +2477,7 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "d5605636-cfad-4c7d-8195-f7c07022abdc",
+    "id": "e2bca8df-519f-4592-ac69-cff24b200a99",
     "name": "Widget",
     "sku": "W-1",
     "barcode": "<barcode>",
@@ -2451,7 +2498,7 @@ Response 200
     "stockStatus": "IN_STOCK"
   },
   "meta": {
-    "requestId": "927db992-d205-4d36-9698-459cd252c6b2"
+    "requestId": "7b67ba17-01cf-4ca0-bd71-26d8bf3f11aa"
   }
 }
 ```
@@ -2469,11 +2516,11 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "4932eea6-9ef3-498f-887f-d14225238596",
+    "id": "ce12da20-8aeb-44cc-a27e-25d12d8d1656",
     "deleted": true
   },
   "meta": {
-    "requestId": "7a7ca151-e252-4db4-91a3-333de9f4579d"
+    "requestId": "dc8498e6-79b5-465b-9afb-bb701cda7801"
   }
 }
 ```
@@ -2499,13 +2546,13 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "productId": "6d7ba2dd-a440-4a15-bf8b-01d2abde1575",
-    "warehouseId": "07b1e0ae-7280-4043-9f10-a0db6a593d17",
+    "productId": "78028ecf-702b-455e-8b4b-b4c722265c44",
+    "warehouseId": "55671ef7-2dee-4cbf-9eb8-c8d648434915",
     "minStock": "5",
     "customMinStock": false
   },
   "meta": {
-    "requestId": "3f98d848-7089-472c-bbca-d507ebce45fc"
+    "requestId": "030b090f-5ccd-4b50-b36a-76d31b6349a4"
   }
 }
 ```
@@ -2528,10 +2575,10 @@ Response 200
   "message": "Operation completed successfully",
   "data": [
     {
-      "productId": "37b7727f-646e-4f2c-8410-5dae0e1ad555",
+      "productId": "963e527a-a0de-4b5c-8efa-21c3642a88d1",
       "productName": "Widget",
       "sku": "W-1",
-      "warehouseId": "d29c1806-a957-41ab-8a27-a83aa34979ae",
+      "warehouseId": "5c973185-02b6-4888-bc99-99a8b60a1bb9",
       "warehouseName": "Main",
       "onHand": "30",
       "reserved": "0",
@@ -2542,7 +2589,7 @@ Response 200
     }
   ],
   "meta": {
-    "requestId": "01313f1c-a98b-418e-89e3-091a2e1ccc72",
+    "requestId": "ee44accf-fe3e-4121-b657-965a343693c7",
     "page": 1,
     "limit": 20,
     "total": 2,
@@ -2561,10 +2608,10 @@ Request
 
 ```json
 {
-  "warehouseId": "d29c1806-a957-41ab-8a27-a83aa34979ae",
+  "warehouseId": "5c973185-02b6-4888-bc99-99a8b60a1bb9",
   "lines": [
     {
-      "productId": "37b7727f-646e-4f2c-8410-5dae0e1ad555",
+      "productId": "963e527a-a0de-4b5c-8efa-21c3642a88d1",
       "quantity": 10,
       "unitCost": 2
     }
@@ -2579,14 +2626,14 @@ Response 201
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "ac4c2b12-a369-441e-be7b-b1dd2d25986e",
+    "id": "388e0565-ee2f-4d06-8460-9cbf0566a29d",
     "number": "TRX-000002",
     "type": "STOCK_IN",
-    "occurredAt": "2026-12-28T19:20:56.944Z",
+    "occurredAt": "2027-01-02T13:57:48.580Z",
     "balances": [
       {
-        "productId": "37b7727f-646e-4f2c-8410-5dae0e1ad555",
-        "warehouseId": "d29c1806-a957-41ab-8a27-a83aa34979ae",
+        "productId": "963e527a-a0de-4b5c-8efa-21c3642a88d1",
+        "warehouseId": "5c973185-02b6-4888-bc99-99a8b60a1bb9",
         "onHand": "110",
         "reserved": "0",
         "available": "110"
@@ -2594,7 +2641,7 @@ Response 201
     ]
   },
   "meta": {
-    "requestId": "00ab3bbd-9289-4038-bdfa-141b5e8e6239"
+    "requestId": "9e76f910-d7a9-40be-b61f-fd4f9dd8d2df"
   }
 }
 ```
@@ -2609,11 +2656,11 @@ Request
 
 ```json
 {
-  "warehouseId": "d29c1806-a957-41ab-8a27-a83aa34979ae",
+  "warehouseId": "5c973185-02b6-4888-bc99-99a8b60a1bb9",
   "reason": "sale",
   "lines": [
     {
-      "productId": "37b7727f-646e-4f2c-8410-5dae0e1ad555",
+      "productId": "963e527a-a0de-4b5c-8efa-21c3642a88d1",
       "quantity": 25
     }
   ]
@@ -2627,14 +2674,14 @@ Response 201
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "a6ffbe3d-d9ce-475c-8dee-77f434e4f5a4",
+    "id": "d3b161f6-e3ba-4db1-814e-11b636b2ec2b",
     "number": "TRX-000003",
     "type": "STOCK_OUT",
-    "occurredAt": "2026-12-28T19:20:57.168Z",
+    "occurredAt": "2027-01-02T13:57:48.706Z",
     "balances": [
       {
-        "productId": "37b7727f-646e-4f2c-8410-5dae0e1ad555",
-        "warehouseId": "d29c1806-a957-41ab-8a27-a83aa34979ae",
+        "productId": "963e527a-a0de-4b5c-8efa-21c3642a88d1",
+        "warehouseId": "5c973185-02b6-4888-bc99-99a8b60a1bb9",
         "onHand": "85",
         "reserved": "0",
         "available": "85"
@@ -2642,7 +2689,7 @@ Response 201
     ]
   },
   "meta": {
-    "requestId": "16e54e48-eb37-4164-8be2-475bd31d9662"
+    "requestId": "45acf69f-0bdd-4787-94b1-4648a136e5a8"
   }
 }
 ```
@@ -2657,10 +2704,10 @@ Request
 
 ```json
 {
-  "warehouseId": "03412a35-9327-491c-9c4e-279fcd9c8f71",
-  "productId": "d5605636-cfad-4c7d-8195-f7c07022abdc",
+  "warehouseId": "c2078797-f582-4af4-a3b8-d4bae80d6f78",
+  "productId": "e2bca8df-519f-4592-ac69-cff24b200a99",
   "quantity": 3,
-  "toLocationId": "573371ae-654a-4e9c-8f96-6246034f924e"
+  "toLocationId": "dd67f2b5-b719-43dc-9613-c1749f290d85"
 }
 ```
 
@@ -2671,14 +2718,14 @@ Response 201
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "f6f3078f-3df8-4651-b3d1-059a28f5fc26",
+    "id": "a9839e82-c633-4340-86ab-09c8aae922ab",
     "number": "TRX-000002",
     "type": "RELOCATION",
-    "occurredAt": "2026-12-28T19:21:02.200Z",
+    "occurredAt": "2027-01-02T13:57:55.164Z",
     "balances": [
       {
-        "productId": "d5605636-cfad-4c7d-8195-f7c07022abdc",
-        "warehouseId": "03412a35-9327-491c-9c4e-279fcd9c8f71",
+        "productId": "e2bca8df-519f-4592-ac69-cff24b200a99",
+        "warehouseId": "c2078797-f582-4af4-a3b8-d4bae80d6f78",
         "onHand": "100",
         "reserved": "0",
         "available": "100"
@@ -2686,7 +2733,7 @@ Response 201
     ]
   },
   "meta": {
-    "requestId": "c1b6fb8c-8f13-483f-80d5-39f996f6c44c"
+    "requestId": "6c32d347-7d2a-4356-b97b-42652eba2221"
   }
 }
 ```
@@ -2707,7 +2754,7 @@ Response 200
   "message": "Operation completed successfully",
   "data": [],
   "meta": {
-    "requestId": "7ece4b41-776b-4022-8d05-813385d058eb",
+    "requestId": "b9c38ab4-7814-479e-bf10-12c140089127",
     "page": 1,
     "limit": 20,
     "total": 0,
@@ -2733,7 +2780,7 @@ Response 200
     "mismatches": []
   },
   "meta": {
-    "requestId": "73268275-ff75-4a30-a721-bcc619e95d53"
+    "requestId": "f806b823-3a1c-4d1a-ad8d-936a52a5f643"
   }
 }
 ```
@@ -2756,28 +2803,28 @@ Response 200
   "message": "Operation completed successfully",
   "data": [
     {
-      "id": "5b31f736-cfea-4cd0-8012-6b8b2edc3cce",
+      "id": "6c9f3508-50fa-426b-8cf8-fd34e2710b76",
       "number": "TRX-000017",
       "type": "PURCHASE_RECEIPT",
       "status": "POSTED",
       "reference": "PO-000001",
       "reason": null,
       "notes": null,
-      "occurredAt": "2026-12-28T19:20:58.937Z",
-      "createdAt": "2026-12-28T19:20:58.937Z",
+      "occurredAt": "2027-01-02T13:57:49.947Z",
+      "createdAt": "2027-01-02T13:57:49.947Z",
       "sourceType": "purchase_order",
-      "sourceId": "dfaa1c6b-6053-44d0-aa94-6b27d3f06e7d",
+      "sourceId": "40a643e1-56ef-4171-b120-54af4b613709",
       "reversalOfId": null,
       "actor": {
-        "id": "542e7637-666c-4ce7-91ae-a7210ae26012",
+        "id": "89822d8a-d57d-462f-b185-dfefd2ad2154",
         "name": "biz"
       },
       "lines": [
         {
-          "productId": "37b7727f-646e-4f2c-8410-5dae0e1ad555",
+          "productId": "963e527a-a0de-4b5c-8efa-21c3642a88d1",
           "productName": "Widget",
           "sku": "W-1",
-          "warehouseId": "d29c1806-a957-41ab-8a27-a83aa34979ae",
+          "warehouseId": "5c973185-02b6-4888-bc99-99a8b60a1bb9",
           "warehouseName": "Main",
           "locationCode": null,
           "quantity": "6",
@@ -2787,7 +2834,7 @@ Response 200
     }
   ],
   "meta": {
-    "requestId": "89585b9d-104f-44d8-a455-d535393dd76f",
+    "requestId": "a55f88ed-7584-4626-bd00-12bcc85732cd",
     "page": 1,
     "limit": 20,
     "total": 17,
@@ -2809,28 +2856,28 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "f25ec25d-5a74-4109-b3d2-839a10acf6db",
+    "id": "311dff8f-eac0-4b77-af13-f6e65d1635ee",
     "number": "TRX-000004",
     "type": "TRANSFER_RETURN",
     "status": "POSTED",
     "reference": "TRF-000003",
     "reason": "Entered by mistake",
     "notes": null,
-    "occurredAt": "2026-12-28T19:21:03.021Z",
-    "createdAt": "2026-12-28T19:21:03.021Z",
+    "occurredAt": "2027-01-02T13:57:55.752Z",
+    "createdAt": "2027-01-02T13:57:55.752Z",
     "sourceType": "stock_transfer",
-    "sourceId": "fe2a1a9d-d951-47a9-9658-f0fb39a76d84",
+    "sourceId": "edc7810c-3a0f-44bf-a90a-716f7a20e463",
     "reversalOfId": null,
     "actor": {
-      "id": "c7cce333-29e1-48af-ad60-2cb0fe922974",
+      "id": "d036ae3d-2311-4886-8d38-5715222ffab3",
       "name": "all"
     },
     "lines": [
       {
-        "productId": "d5605636-cfad-4c7d-8195-f7c07022abdc",
+        "productId": "e2bca8df-519f-4592-ac69-cff24b200a99",
         "productName": "Widget",
         "sku": "W-1",
-        "warehouseId": "03412a35-9327-491c-9c4e-279fcd9c8f71",
+        "warehouseId": "c2078797-f582-4af4-a3b8-d4bae80d6f78",
         "warehouseName": "Main",
         "locationCode": null,
         "quantity": "5",
@@ -2840,7 +2887,7 @@ Response 200
     "allowedActions": []
   },
   "meta": {
-    "requestId": "a576ef60-48fa-448f-a889-d196465333b4"
+    "requestId": "af42d52c-5a98-4ed2-8f15-725499cd40b8"
   }
 }
 ```
@@ -2866,14 +2913,14 @@ Response 201
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "3fd1ab27-bd34-4f50-b1fc-c935a50e0a5f",
+    "id": "5bf0ee3d-abcb-4bae-af22-69f10ae9066e",
     "number": "TRX-000008",
     "type": "REVERSAL",
-    "occurredAt": "2026-12-28T19:20:57.428Z",
+    "occurredAt": "2027-01-02T13:57:48.901Z",
     "balances": [
       {
-        "productId": "37b7727f-646e-4f2c-8410-5dae0e1ad555",
-        "warehouseId": "d29c1806-a957-41ab-8a27-a83aa34979ae",
+        "productId": "963e527a-a0de-4b5c-8efa-21c3642a88d1",
+        "warehouseId": "5c973185-02b6-4888-bc99-99a8b60a1bb9",
         "onHand": "10",
         "reserved": "0",
         "available": "10"
@@ -2881,7 +2928,7 @@ Response 201
     ]
   },
   "meta": {
-    "requestId": "96247838-741e-4ce5-a486-2876184d3a60"
+    "requestId": "8c217bf5-e925-4c67-8dab-eaf2bd8b8973"
   }
 }
 ```
@@ -2904,23 +2951,23 @@ Response 200
   "message": "Operation completed successfully",
   "data": [
     {
-      "id": "f4841c2f-c969-42d3-bd6c-e2c4977192b5",
-      "organizationId": "28d6d97a-a75c-4294-994e-9853ba81ab9c",
+      "id": "923a3470-460a-44e7-b72e-badd7711d9ba",
+      "organizationId": "4bad94cb-0e8a-4138-a046-63e1d603a88f",
       "number": "ADJ-000002",
-      "warehouseId": "03412a35-9327-491c-9c4e-279fcd9c8f71",
+      "warehouseId": "c2078797-f582-4af4-a3b8-d4bae80d6f78",
       "locationId": null,
-      "productId": "d5605636-cfad-4c7d-8195-f7c07022abdc",
+      "productId": "e2bca8df-519f-4592-ac69-cff24b200a99",
       "quantity": "-1",
       "reason": "Damaged",
       "notes": null,
       "evidenceFileId": null,
       "status": "CANCELLED",
-      "requestedById": "28cdf0b9-d65d-4e07-80da-d16ecf8f862d",
-      "decidedById": "28cdf0b9-d65d-4e07-80da-d16ecf8f862d",
+      "requestedById": "215fe6f0-182a-42f8-8c6a-d8bc1c054755",
+      "decidedById": "215fe6f0-182a-42f8-8c6a-d8bc1c054755",
       "decisionReason": "Entered by mistake",
       "transactionId": null,
-      "createdAt": "2026-12-28T19:21:02.693Z",
-      "updatedAt": "2026-12-28T19:21:02.714Z",
+      "createdAt": "2027-01-02T13:57:55.513Z",
+      "updatedAt": "2027-01-02T13:57:55.527Z",
       "product": {
         "name": "Widget",
         "sku": "W-1"
@@ -2931,7 +2978,7 @@ Response 200
     }
   ],
   "meta": {
-    "requestId": "bdcd93aa-c2ad-438e-a7b4-0639697fd9a2",
+    "requestId": "095bd290-9959-4c5e-92ad-9949f0bf957b",
     "page": 1,
     "limit": 20,
     "total": 2,
@@ -2950,8 +2997,8 @@ Request
 
 ```json
 {
-  "warehouseId": "07b1e0ae-7280-4043-9f10-a0db6a593d17",
-  "productId": "37b7727f-646e-4f2c-8410-5dae0e1ad555",
+  "warehouseId": "55671ef7-2dee-4cbf-9eb8-c8d648434915",
+  "productId": "963e527a-a0de-4b5c-8efa-21c3642a88d1",
   "quantity": -5,
   "reason": "damaged"
 }
@@ -2964,13 +3011,13 @@ Response 201
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "58b222b5-7fea-44ae-8bca-bec021bd19fe",
+    "id": "030716ff-a06a-4068-8a78-e4a1a3d796fc",
     "number": "ADJ-000001",
     "status": "PENDING",
     "quantity": "-5"
   },
   "meta": {
-    "requestId": "8907df52-0394-4a85-a15f-af1be15a31fd"
+    "requestId": "20c62eb9-1c18-4c76-bf07-fc0189197d63"
   }
 }
 ```
@@ -2988,12 +3035,12 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "58b222b5-7fea-44ae-8bca-bec021bd19fe",
+    "id": "030716ff-a06a-4068-8a78-e4a1a3d796fc",
     "status": "POSTED",
     "balances": [
       {
-        "productId": "37b7727f-646e-4f2c-8410-5dae0e1ad555",
-        "warehouseId": "07b1e0ae-7280-4043-9f10-a0db6a593d17",
+        "productId": "963e527a-a0de-4b5c-8efa-21c3642a88d1",
+        "warehouseId": "55671ef7-2dee-4cbf-9eb8-c8d648434915",
         "onHand": "20",
         "reserved": "0",
         "available": "20"
@@ -3001,7 +3048,7 @@ Response 200
     ]
   },
   "meta": {
-    "requestId": "938bf055-21c6-4cd4-958b-acf3649d1a88"
+    "requestId": "53407556-cfa9-473d-955f-e9a5447fbd78"
   }
 }
 ```
@@ -3027,11 +3074,11 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "173f5a7e-44bf-4e56-b69a-33bf2f24ad5b",
+    "id": "382d7086-cf6d-498c-879c-d475a5bd574b",
     "status": "REJECTED"
   },
   "meta": {
-    "requestId": "86ff288d-6499-4cf5-b465-9967a2dc4bd0"
+    "requestId": "a4243623-9ed0-43ca-9ce2-ef01bc16c816"
   }
 }
 ```
@@ -3057,11 +3104,11 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "f4841c2f-c969-42d3-bd6c-e2c4977192b5",
+    "id": "923a3470-460a-44e7-b72e-badd7711d9ba",
     "status": "CANCELLED"
   },
   "meta": {
-    "requestId": "2863460e-c823-4f1c-b531-7f565bcabb74"
+    "requestId": "f6b8b653-a323-4fb0-a3a1-e357e2fa6016"
   }
 }
 ```
@@ -3084,26 +3131,26 @@ Response 200
   "message": "Operation completed successfully",
   "data": [
     {
-      "id": "bbed7449-3537-43c5-8292-806ce587269e",
+      "id": "81510f63-1d0d-49e1-b760-7cd02be57f32",
       "number": "TRF-000001",
       "status": "PENDING_APPROVAL",
       "notes": null,
       "decisionReason": null,
       "source": {
-        "id": "03412a35-9327-491c-9c4e-279fcd9c8f71",
+        "id": "c2078797-f582-4af4-a3b8-d4bae80d6f78",
         "name": "Main"
       },
       "destination": {
-        "id": "fa7e2077-2d14-4446-8695-a2648a0276fc",
+        "id": "96470fc6-fd90-47e4-b93f-f1f4c2662fbe",
         "name": "Branch"
       },
-      "createdAt": "2026-12-28T19:21:02.763Z",
+      "createdAt": "2027-01-02T13:57:55.566Z",
       "approvedAt": null,
       "dispatchedAt": null,
       "completedAt": null,
       "lines": [
         {
-          "productId": "d5605636-cfad-4c7d-8195-f7c07022abdc",
+          "productId": "e2bca8df-519f-4592-ac69-cff24b200a99",
           "name": "Widget",
           "sku": "W-1",
           "unit": "piece",
@@ -3119,7 +3166,7 @@ Response 200
     }
   ],
   "meta": {
-    "requestId": "ad906607-d7d6-4a6b-99b6-12e204641065",
+    "requestId": "49d108b6-208d-4ec2-a0ff-b6d7c21b9a3f",
     "page": 1,
     "limit": 20,
     "total": 1,
@@ -3138,11 +3185,11 @@ Request
 
 ```json
 {
-  "sourceWarehouseId": "d29c1806-a957-41ab-8a27-a83aa34979ae",
-  "destinationWarehouseId": "07b1e0ae-7280-4043-9f10-a0db6a593d17",
+  "sourceWarehouseId": "5c973185-02b6-4888-bc99-99a8b60a1bb9",
+  "destinationWarehouseId": "55671ef7-2dee-4cbf-9eb8-c8d648434915",
   "lines": [
     {
-      "productId": "37b7727f-646e-4f2c-8410-5dae0e1ad555",
+      "productId": "963e527a-a0de-4b5c-8efa-21c3642a88d1",
       "quantity": 30
     }
   ]
@@ -3156,26 +3203,26 @@ Response 201
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "b43c9a09-7467-4650-be8c-f64690230a84",
+    "id": "15a8d6f7-e7aa-44bd-a659-1e3cb5460b73",
     "number": "TRF-000001",
     "status": "PENDING_APPROVAL",
     "notes": null,
     "decisionReason": null,
     "source": {
-      "id": "d29c1806-a957-41ab-8a27-a83aa34979ae",
+      "id": "5c973185-02b6-4888-bc99-99a8b60a1bb9",
       "name": "Main"
     },
     "destination": {
-      "id": "07b1e0ae-7280-4043-9f10-a0db6a593d17",
+      "id": "55671ef7-2dee-4cbf-9eb8-c8d648434915",
       "name": "Second"
     },
-    "createdAt": "2026-12-28T19:20:57.547Z",
+    "createdAt": "2027-01-02T13:57:48.976Z",
     "approvedAt": null,
     "dispatchedAt": null,
     "completedAt": null,
     "lines": [
       {
-        "productId": "37b7727f-646e-4f2c-8410-5dae0e1ad555",
+        "productId": "963e527a-a0de-4b5c-8efa-21c3642a88d1",
         "name": "Widget",
         "sku": "W-1",
         "unit": "piece",
@@ -3190,7 +3237,7 @@ Response 201
     ]
   },
   "meta": {
-    "requestId": "4500b584-7b47-4ed6-b7cc-d130741d243b"
+    "requestId": "21ec39dd-0cd5-436c-88a4-6a23ca78a63d"
   }
 }
 ```
@@ -3208,26 +3255,26 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "bbed7449-3537-43c5-8292-806ce587269e",
+    "id": "81510f63-1d0d-49e1-b760-7cd02be57f32",
     "number": "TRF-000001",
     "status": "PENDING_APPROVAL",
     "notes": null,
     "decisionReason": null,
     "source": {
-      "id": "03412a35-9327-491c-9c4e-279fcd9c8f71",
+      "id": "c2078797-f582-4af4-a3b8-d4bae80d6f78",
       "name": "Main"
     },
     "destination": {
-      "id": "fa7e2077-2d14-4446-8695-a2648a0276fc",
+      "id": "96470fc6-fd90-47e4-b93f-f1f4c2662fbe",
       "name": "Branch"
     },
-    "createdAt": "2026-12-28T19:21:02.763Z",
+    "createdAt": "2027-01-02T13:57:55.566Z",
     "approvedAt": null,
     "dispatchedAt": null,
     "completedAt": null,
     "lines": [
       {
-        "productId": "d5605636-cfad-4c7d-8195-f7c07022abdc",
+        "productId": "e2bca8df-519f-4592-ac69-cff24b200a99",
         "name": "Widget",
         "sku": "W-1",
         "unit": "piece",
@@ -3242,7 +3289,7 @@ Response 200
     ]
   },
   "meta": {
-    "requestId": "58b65e68-64a3-4b79-a605-57f7b58a9ee1"
+    "requestId": "2532059c-9685-4763-a561-aec56b5e669b"
   }
 }
 ```
@@ -3260,26 +3307,26 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "b43c9a09-7467-4650-be8c-f64690230a84",
+    "id": "15a8d6f7-e7aa-44bd-a659-1e3cb5460b73",
     "number": "TRF-000001",
     "status": "APPROVED",
     "notes": null,
     "decisionReason": null,
     "source": {
-      "id": "d29c1806-a957-41ab-8a27-a83aa34979ae",
+      "id": "5c973185-02b6-4888-bc99-99a8b60a1bb9",
       "name": "Main"
     },
     "destination": {
-      "id": "07b1e0ae-7280-4043-9f10-a0db6a593d17",
+      "id": "55671ef7-2dee-4cbf-9eb8-c8d648434915",
       "name": "Second"
     },
-    "createdAt": "2026-12-28T19:20:57.547Z",
-    "approvedAt": "2026-12-28T19:20:57.592Z",
+    "createdAt": "2027-01-02T13:57:48.976Z",
+    "approvedAt": "2027-01-02T13:57:49.013Z",
     "dispatchedAt": null,
     "completedAt": null,
     "lines": [
       {
-        "productId": "37b7727f-646e-4f2c-8410-5dae0e1ad555",
+        "productId": "963e527a-a0de-4b5c-8efa-21c3642a88d1",
         "name": "Widget",
         "sku": "W-1",
         "unit": "piece",
@@ -3294,7 +3341,7 @@ Response 200
     ]
   },
   "meta": {
-    "requestId": "353bdae3-f286-42b6-b407-fc1376485628"
+    "requestId": "48ac7e01-9616-48f6-887c-8c63d39c8e79"
   }
 }
 ```
@@ -3320,26 +3367,26 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "bbed7449-3537-43c5-8292-806ce587269e",
+    "id": "81510f63-1d0d-49e1-b760-7cd02be57f32",
     "number": "TRF-000001",
     "status": "REJECTED",
     "notes": null,
     "decisionReason": "Entered by mistake",
     "source": {
-      "id": "03412a35-9327-491c-9c4e-279fcd9c8f71",
+      "id": "c2078797-f582-4af4-a3b8-d4bae80d6f78",
       "name": "Main"
     },
     "destination": {
-      "id": "fa7e2077-2d14-4446-8695-a2648a0276fc",
+      "id": "96470fc6-fd90-47e4-b93f-f1f4c2662fbe",
       "name": "Branch"
     },
-    "createdAt": "2026-12-28T19:21:02.763Z",
+    "createdAt": "2027-01-02T13:57:55.566Z",
     "approvedAt": null,
     "dispatchedAt": null,
     "completedAt": null,
     "lines": [
       {
-        "productId": "d5605636-cfad-4c7d-8195-f7c07022abdc",
+        "productId": "e2bca8df-519f-4592-ac69-cff24b200a99",
         "name": "Widget",
         "sku": "W-1",
         "unit": "piece",
@@ -3352,7 +3399,7 @@ Response 200
     "allowedActions": []
   },
   "meta": {
-    "requestId": "dc5e8a04-c96e-41ab-8aa1-0f11c2706902"
+    "requestId": "7d8230a2-1032-452e-a93c-93e092510f02"
   }
 }
 ```
@@ -3378,26 +3425,26 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "ecc44650-b9c5-48a5-8430-4ceafc5b8fc6",
+    "id": "88d8df14-68d5-4d83-961d-795959829234",
     "number": "TRF-000002",
     "status": "CANCELLED",
     "notes": null,
     "decisionReason": "Entered by mistake",
     "source": {
-      "id": "03412a35-9327-491c-9c4e-279fcd9c8f71",
+      "id": "c2078797-f582-4af4-a3b8-d4bae80d6f78",
       "name": "Main"
     },
     "destination": {
-      "id": "fa7e2077-2d14-4446-8695-a2648a0276fc",
+      "id": "96470fc6-fd90-47e4-b93f-f1f4c2662fbe",
       "name": "Branch"
     },
-    "createdAt": "2026-12-28T19:21:02.854Z",
+    "createdAt": "2027-01-02T13:57:55.627Z",
     "approvedAt": null,
     "dispatchedAt": null,
     "completedAt": null,
     "lines": [
       {
-        "productId": "d5605636-cfad-4c7d-8195-f7c07022abdc",
+        "productId": "e2bca8df-519f-4592-ac69-cff24b200a99",
         "name": "Widget",
         "sku": "W-1",
         "unit": "piece",
@@ -3410,7 +3457,7 @@ Response 200
     "allowedActions": []
   },
   "meta": {
-    "requestId": "c88e5835-8406-47da-8050-9bbd85ee3e7c"
+    "requestId": "2d2deeba-3e3d-4443-95c3-c21361442628"
   }
 }
 ```
@@ -3428,26 +3475,26 @@ Response 201
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "b43c9a09-7467-4650-be8c-f64690230a84",
+    "id": "15a8d6f7-e7aa-44bd-a659-1e3cb5460b73",
     "number": "TRF-000001",
     "status": "DISPATCHED",
     "notes": null,
     "decisionReason": null,
     "source": {
-      "id": "d29c1806-a957-41ab-8a27-a83aa34979ae",
+      "id": "5c973185-02b6-4888-bc99-99a8b60a1bb9",
       "name": "Main"
     },
     "destination": {
-      "id": "07b1e0ae-7280-4043-9f10-a0db6a593d17",
+      "id": "55671ef7-2dee-4cbf-9eb8-c8d648434915",
       "name": "Second"
     },
-    "createdAt": "2026-12-28T19:20:57.547Z",
-    "approvedAt": "2026-12-28T19:20:57.592Z",
-    "dispatchedAt": "2026-12-28T19:20:57.696Z",
+    "createdAt": "2027-01-02T13:57:48.976Z",
+    "approvedAt": "2027-01-02T13:57:49.013Z",
+    "dispatchedAt": "2027-01-02T13:57:49.078Z",
     "completedAt": null,
     "lines": [
       {
-        "productId": "37b7727f-646e-4f2c-8410-5dae0e1ad555",
+        "productId": "963e527a-a0de-4b5c-8efa-21c3642a88d1",
         "name": "Widget",
         "sku": "W-1",
         "unit": "piece",
@@ -3462,7 +3509,7 @@ Response 201
     ]
   },
   "meta": {
-    "requestId": "3c75701d-547e-4dc1-afd8-c91f0153e69b"
+    "requestId": "14f52d82-8e5a-4c76-bea7-37eb0529da3d"
   }
 }
 ```
@@ -3479,7 +3526,7 @@ Request
 {
   "lines": [
     {
-      "productId": "37b7727f-646e-4f2c-8410-5dae0e1ad555",
+      "productId": "963e527a-a0de-4b5c-8efa-21c3642a88d1",
       "quantity": 12
     }
   ]
@@ -3493,26 +3540,26 @@ Response 201
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "b43c9a09-7467-4650-be8c-f64690230a84",
+    "id": "15a8d6f7-e7aa-44bd-a659-1e3cb5460b73",
     "number": "TRF-000001",
     "status": "PARTIALLY_RECEIVED",
     "notes": null,
     "decisionReason": null,
     "source": {
-      "id": "d29c1806-a957-41ab-8a27-a83aa34979ae",
+      "id": "5c973185-02b6-4888-bc99-99a8b60a1bb9",
       "name": "Main"
     },
     "destination": {
-      "id": "07b1e0ae-7280-4043-9f10-a0db6a593d17",
+      "id": "55671ef7-2dee-4cbf-9eb8-c8d648434915",
       "name": "Second"
     },
-    "createdAt": "2026-12-28T19:20:57.547Z",
-    "approvedAt": "2026-12-28T19:20:57.592Z",
-    "dispatchedAt": "2026-12-28T19:20:57.696Z",
+    "createdAt": "2027-01-02T13:57:48.976Z",
+    "approvedAt": "2027-01-02T13:57:49.013Z",
+    "dispatchedAt": "2027-01-02T13:57:49.078Z",
     "completedAt": null,
     "lines": [
       {
-        "productId": "37b7727f-646e-4f2c-8410-5dae0e1ad555",
+        "productId": "963e527a-a0de-4b5c-8efa-21c3642a88d1",
         "name": "Widget",
         "sku": "W-1",
         "unit": "piece",
@@ -3527,7 +3574,7 @@ Response 201
     ]
   },
   "meta": {
-    "requestId": "b28139f8-f6ab-4223-a242-d5f414580dd4"
+    "requestId": "32193175-006b-45db-a445-bb6058ee5e25"
   }
 }
 ```
@@ -3553,26 +3600,26 @@ Response 201
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "fe2a1a9d-d951-47a9-9658-f0fb39a76d84",
+    "id": "edc7810c-3a0f-44bf-a90a-716f7a20e463",
     "number": "TRF-000003",
     "status": "CLOSED",
     "notes": null,
     "decisionReason": "Entered by mistake",
     "source": {
-      "id": "03412a35-9327-491c-9c4e-279fcd9c8f71",
+      "id": "c2078797-f582-4af4-a3b8-d4bae80d6f78",
       "name": "Main"
     },
     "destination": {
-      "id": "fa7e2077-2d14-4446-8695-a2648a0276fc",
+      "id": "96470fc6-fd90-47e4-b93f-f1f4c2662fbe",
       "name": "Branch"
     },
-    "createdAt": "2026-12-28T19:21:02.904Z",
-    "approvedAt": "2026-12-28T19:21:02.939Z",
-    "dispatchedAt": "2026-12-28T19:21:02.990Z",
-    "completedAt": "2026-12-28T19:21:03.029Z",
+    "createdAt": "2027-01-02T13:57:55.665Z",
+    "approvedAt": "2027-01-02T13:57:55.686Z",
+    "dispatchedAt": "2027-01-02T13:57:55.725Z",
+    "completedAt": "2027-01-02T13:57:55.758Z",
     "lines": [
       {
-        "productId": "d5605636-cfad-4c7d-8195-f7c07022abdc",
+        "productId": "e2bca8df-519f-4592-ac69-cff24b200a99",
         "name": "Widget",
         "sku": "W-1",
         "unit": "piece",
@@ -3585,7 +3632,7 @@ Response 201
     "allowedActions": []
   },
   "meta": {
-    "requestId": "b03a10e1-344c-4c27-b2a5-b7446cccadff"
+    "requestId": "8642d4a5-f827-497f-bced-16e40b2de710"
   }
 }
 ```
@@ -3608,20 +3655,20 @@ Response 200
   "message": "Operation completed successfully",
   "data": [
     {
-      "id": "fe191026-bf59-42f5-9389-eefa0d83232b",
+      "id": "0ce857ee-f93c-4b87-8dc4-7edec5aca8bb",
       "number": "CNT-000001",
       "status": "CANCELLED",
       "warehouse": {
-        "id": "03412a35-9327-491c-9c4e-279fcd9c8f71",
+        "id": "c2078797-f582-4af4-a3b8-d4bae80d6f78",
         "name": "Main"
       },
       "notes": null,
       "decisionReason": "Entered by mistake",
       "assigneeMembershipIds": [],
-      "createdAt": "2026-12-28T19:21:03.054Z",
-      "startedAt": "2026-12-28T19:21:03.086Z",
-      "submittedAt": "2026-12-28T19:21:03.121Z",
-      "completedAt": "2026-12-28T19:21:03.177Z",
+      "createdAt": "2027-01-02T13:57:55.780Z",
+      "startedAt": "2027-01-02T13:57:55.805Z",
+      "submittedAt": "2027-01-02T13:57:55.834Z",
+      "completedAt": "2027-01-02T13:57:55.866Z",
       "progress": {
         "counted": 1,
         "total": 1
@@ -3629,7 +3676,7 @@ Response 200
     }
   ],
   "meta": {
-    "requestId": "6a706edd-1389-4610-9c5b-541714d201b5",
+    "requestId": "d0b2fae4-8ca5-400e-8786-010e0b68d9f0",
     "page": 1,
     "limit": 20,
     "total": 1,
@@ -3648,9 +3695,9 @@ Request
 
 ```json
 {
-  "warehouseId": "07b1e0ae-7280-4043-9f10-a0db6a593d17",
+  "warehouseId": "55671ef7-2dee-4cbf-9eb8-c8d648434915",
   "assigneeMembershipIds": [
-    "83ad0e0d-c2fc-4a5d-83d6-73c61a971bdf"
+    "8a8faea8-e37f-45b7-9eb6-9f36d37d3b07"
   ]
 }
 ```
@@ -3662,19 +3709,19 @@ Response 201
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "a415f379-0c8e-481a-9f79-8fa5f86b387f",
+    "id": "55118ee2-f719-4668-aa30-ef8f2c675058",
     "number": "CNT-000001",
     "status": "DRAFT",
     "warehouse": {
-      "id": "07b1e0ae-7280-4043-9f10-a0db6a593d17",
+      "id": "55671ef7-2dee-4cbf-9eb8-c8d648434915",
       "name": "Second"
     },
     "notes": null,
     "decisionReason": null,
     "assigneeMembershipIds": [
-      "83ad0e0d-c2fc-4a5d-83d6-73c61a971bdf"
+      "8a8faea8-e37f-45b7-9eb6-9f36d37d3b07"
     ],
-    "createdAt": "2026-12-28T19:20:58.193Z",
+    "createdAt": "2027-01-02T13:57:49.409Z",
     "startedAt": null,
     "submittedAt": null,
     "completedAt": null,
@@ -3684,8 +3731,8 @@ Response 201
     },
     "lines": [
       {
-        "lineId": "4bc6f24b-87db-48e2-a41d-ea435eb4454a",
-        "productId": "37b7727f-646e-4f2c-8410-5dae0e1ad555",
+        "lineId": "bc9ea68b-074c-4d74-9c06-1b3d11bfc05b",
+        "productId": "963e527a-a0de-4b5c-8efa-21c3642a88d1",
         "name": "Widget",
         "sku": "W-1",
         "barcode": "<barcode>",
@@ -3696,7 +3743,7 @@ Response 201
     ]
   },
   "meta": {
-    "requestId": "dd2405d2-6aa9-4ef2-8160-16a4d6fb5ab2"
+    "requestId": "01a96b30-8b30-4b79-8b97-b09e7ccba6a8"
   }
 }
 ```
@@ -3714,18 +3761,18 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "fe191026-bf59-42f5-9389-eefa0d83232b",
+    "id": "0ce857ee-f93c-4b87-8dc4-7edec5aca8bb",
     "number": "CNT-000001",
     "status": "IN_PROGRESS",
     "warehouse": {
-      "id": "03412a35-9327-491c-9c4e-279fcd9c8f71",
+      "id": "c2078797-f582-4af4-a3b8-d4bae80d6f78",
       "name": "Main"
     },
     "notes": null,
     "decisionReason": null,
     "assigneeMembershipIds": [],
-    "createdAt": "2026-12-28T19:21:03.054Z",
-    "startedAt": "2026-12-28T19:21:03.086Z",
+    "createdAt": "2027-01-02T13:57:55.780Z",
+    "startedAt": "2027-01-02T13:57:55.805Z",
     "submittedAt": null,
     "completedAt": null,
     "progress": {
@@ -3734,8 +3781,8 @@ Response 200
     },
     "lines": [
       {
-        "lineId": "72ff4440-7bb6-4fbc-a0cb-2917ac1bec04",
-        "productId": "d5605636-cfad-4c7d-8195-f7c07022abdc",
+        "lineId": "aa9abac1-1c88-43d3-a24b-80bb088e7aa5",
+        "productId": "e2bca8df-519f-4592-ac69-cff24b200a99",
         "name": "Widget",
         "sku": "W-1",
         "barcode": "<barcode>",
@@ -3748,7 +3795,7 @@ Response 200
     ]
   },
   "meta": {
-    "requestId": "6fdf8055-44ce-4814-8f11-205f9eec166a"
+    "requestId": "0f44beeb-5000-4989-99f2-e662fb624258"
   }
 }
 ```
@@ -3766,18 +3813,18 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "fe191026-bf59-42f5-9389-eefa0d83232b",
+    "id": "0ce857ee-f93c-4b87-8dc4-7edec5aca8bb",
     "number": "CNT-000001",
     "status": "IN_PROGRESS",
     "warehouse": {
-      "id": "03412a35-9327-491c-9c4e-279fcd9c8f71",
+      "id": "c2078797-f582-4af4-a3b8-d4bae80d6f78",
       "name": "Main"
     },
     "notes": null,
     "decisionReason": null,
     "assigneeMembershipIds": [],
-    "createdAt": "2026-12-28T19:21:03.054Z",
-    "startedAt": "2026-12-28T19:21:03.086Z",
+    "createdAt": "2027-01-02T13:57:55.780Z",
+    "startedAt": "2027-01-02T13:57:55.805Z",
     "submittedAt": null,
     "completedAt": null,
     "progress": {
@@ -3786,8 +3833,8 @@ Response 200
     },
     "lines": [
       {
-        "lineId": "72ff4440-7bb6-4fbc-a0cb-2917ac1bec04",
-        "productId": "d5605636-cfad-4c7d-8195-f7c07022abdc",
+        "lineId": "aa9abac1-1c88-43d3-a24b-80bb088e7aa5",
+        "productId": "e2bca8df-519f-4592-ac69-cff24b200a99",
         "name": "Widget",
         "sku": "W-1",
         "barcode": "<barcode>",
@@ -3800,7 +3847,7 @@ Response 200
     ]
   },
   "meta": {
-    "requestId": "cbdee777-5832-48db-bc84-ca9744725d90"
+    "requestId": "93c48d80-6043-4fd0-ac31-d72e4982d836"
   }
 }
 ```
@@ -3817,7 +3864,7 @@ Request
 {
   "lines": [
     {
-      "lineId": "4bc6f24b-87db-48e2-a41d-ea435eb4454a",
+      "lineId": "bc9ea68b-074c-4d74-9c06-1b3d11bfc05b",
       "countedQuantity": 25
     }
   ],
@@ -3832,21 +3879,21 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "a415f379-0c8e-481a-9f79-8fa5f86b387f",
+    "id": "55118ee2-f719-4668-aa30-ef8f2c675058",
     "number": "CNT-000001",
     "status": "SUBMITTED",
     "warehouse": {
-      "id": "07b1e0ae-7280-4043-9f10-a0db6a593d17",
+      "id": "55671ef7-2dee-4cbf-9eb8-c8d648434915",
       "name": "Second"
     },
     "notes": null,
     "decisionReason": null,
     "assigneeMembershipIds": [
-      "83ad0e0d-c2fc-4a5d-83d6-73c61a971bdf"
+      "8a8faea8-e37f-45b7-9eb6-9f36d37d3b07"
     ],
-    "createdAt": "2026-12-28T19:20:58.193Z",
-    "startedAt": "2026-12-28T19:20:58.230Z",
-    "submittedAt": "2026-12-28T19:20:58.281Z",
+    "createdAt": "2027-01-02T13:57:49.409Z",
+    "startedAt": "2027-01-02T13:57:49.437Z",
+    "submittedAt": "2027-01-02T13:57:49.471Z",
     "completedAt": null,
     "progress": {
       "counted": 1,
@@ -3854,8 +3901,8 @@ Response 200
     },
     "lines": [
       {
-        "lineId": "4bc6f24b-87db-48e2-a41d-ea435eb4454a",
-        "productId": "37b7727f-646e-4f2c-8410-5dae0e1ad555",
+        "lineId": "bc9ea68b-074c-4d74-9c06-1b3d11bfc05b",
+        "productId": "963e527a-a0de-4b5c-8efa-21c3642a88d1",
         "name": "Widget",
         "sku": "W-1",
         "barcode": "<barcode>",
@@ -3866,7 +3913,7 @@ Response 200
     ]
   },
   "meta": {
-    "requestId": "16fb49b0-7726-4e55-8697-080576c81a03"
+    "requestId": "b90a20d3-5794-4811-a261-41bc4896fd21"
   }
 }
 ```
@@ -3884,30 +3931,30 @@ Response 201
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "a415f379-0c8e-481a-9f79-8fa5f86b387f",
+    "id": "55118ee2-f719-4668-aa30-ef8f2c675058",
     "number": "CNT-000001",
     "status": "APPROVED",
     "warehouse": {
-      "id": "07b1e0ae-7280-4043-9f10-a0db6a593d17",
+      "id": "55671ef7-2dee-4cbf-9eb8-c8d648434915",
       "name": "Second"
     },
     "notes": null,
     "decisionReason": null,
     "assigneeMembershipIds": [
-      "83ad0e0d-c2fc-4a5d-83d6-73c61a971bdf"
+      "8a8faea8-e37f-45b7-9eb6-9f36d37d3b07"
     ],
-    "createdAt": "2026-12-28T19:20:58.193Z",
-    "startedAt": "2026-12-28T19:20:58.230Z",
-    "submittedAt": "2026-12-28T19:20:58.281Z",
-    "completedAt": "2026-12-28T19:20:58.351Z",
+    "createdAt": "2027-01-02T13:57:49.409Z",
+    "startedAt": "2027-01-02T13:57:49.437Z",
+    "submittedAt": "2027-01-02T13:57:49.471Z",
+    "completedAt": "2027-01-02T13:57:49.515Z",
     "progress": {
       "counted": 1,
       "total": 1
     },
     "lines": [
       {
-        "lineId": "4bc6f24b-87db-48e2-a41d-ea435eb4454a",
-        "productId": "37b7727f-646e-4f2c-8410-5dae0e1ad555",
+        "lineId": "bc9ea68b-074c-4d74-9c06-1b3d11bfc05b",
+        "productId": "963e527a-a0de-4b5c-8efa-21c3642a88d1",
         "name": "Widget",
         "sku": "W-1",
         "barcode": "<barcode>",
@@ -3920,7 +3967,7 @@ Response 201
     ]
   },
   "meta": {
-    "requestId": "9282a88d-40d4-4c53-b0d7-6205f8ec0d7c"
+    "requestId": "d7d35fe2-53bc-4ead-a40f-44ca0efd527b"
   }
 }
 ```
@@ -3946,19 +3993,19 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "fe191026-bf59-42f5-9389-eefa0d83232b",
+    "id": "0ce857ee-f93c-4b87-8dc4-7edec5aca8bb",
     "number": "CNT-000001",
     "status": "IN_PROGRESS",
     "warehouse": {
-      "id": "03412a35-9327-491c-9c4e-279fcd9c8f71",
+      "id": "c2078797-f582-4af4-a3b8-d4bae80d6f78",
       "name": "Main"
     },
     "notes": null,
     "decisionReason": "Entered by mistake",
     "assigneeMembershipIds": [],
-    "createdAt": "2026-12-28T19:21:03.054Z",
-    "startedAt": "2026-12-28T19:21:03.086Z",
-    "submittedAt": "2026-12-28T19:21:03.121Z",
+    "createdAt": "2027-01-02T13:57:55.780Z",
+    "startedAt": "2027-01-02T13:57:55.805Z",
+    "submittedAt": "2027-01-02T13:57:55.834Z",
     "completedAt": null,
     "progress": {
       "counted": 1,
@@ -3966,8 +4013,8 @@ Response 200
     },
     "lines": [
       {
-        "lineId": "72ff4440-7bb6-4fbc-a0cb-2917ac1bec04",
-        "productId": "d5605636-cfad-4c7d-8195-f7c07022abdc",
+        "lineId": "aa9abac1-1c88-43d3-a24b-80bb088e7aa5",
+        "productId": "e2bca8df-519f-4592-ac69-cff24b200a99",
         "name": "Widget",
         "sku": "W-1",
         "barcode": "<barcode>",
@@ -3980,7 +4027,7 @@ Response 200
     ]
   },
   "meta": {
-    "requestId": "4b3096da-562b-4e37-8dd8-5b847d4bb852"
+    "requestId": "4ccece96-8e7d-40a0-bd1e-e2bbce74252c"
   }
 }
 ```
@@ -3998,28 +4045,28 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "fe191026-bf59-42f5-9389-eefa0d83232b",
+    "id": "0ce857ee-f93c-4b87-8dc4-7edec5aca8bb",
     "number": "CNT-000001",
     "status": "CANCELLED",
     "warehouse": {
-      "id": "03412a35-9327-491c-9c4e-279fcd9c8f71",
+      "id": "c2078797-f582-4af4-a3b8-d4bae80d6f78",
       "name": "Main"
     },
     "notes": null,
     "decisionReason": "Entered by mistake",
     "assigneeMembershipIds": [],
-    "createdAt": "2026-12-28T19:21:03.054Z",
-    "startedAt": "2026-12-28T19:21:03.086Z",
-    "submittedAt": "2026-12-28T19:21:03.121Z",
-    "completedAt": "2026-12-28T19:21:03.177Z",
+    "createdAt": "2027-01-02T13:57:55.780Z",
+    "startedAt": "2027-01-02T13:57:55.805Z",
+    "submittedAt": "2027-01-02T13:57:55.834Z",
+    "completedAt": "2027-01-02T13:57:55.866Z",
     "progress": {
       "counted": 1,
       "total": 1
     },
     "lines": [
       {
-        "lineId": "72ff4440-7bb6-4fbc-a0cb-2917ac1bec04",
-        "productId": "d5605636-cfad-4c7d-8195-f7c07022abdc",
+        "lineId": "aa9abac1-1c88-43d3-a24b-80bb088e7aa5",
+        "productId": "e2bca8df-519f-4592-ac69-cff24b200a99",
         "name": "Widget",
         "sku": "W-1",
         "barcode": "<barcode>",
@@ -4032,7 +4079,7 @@ Response 200
     ]
   },
   "meta": {
-    "requestId": "47ac0f9b-13bb-49e5-818b-231ace355472"
+    "requestId": "d3eb48ca-6f05-4ddd-b650-9dccac154912"
   }
 }
 ```
@@ -4055,10 +4102,10 @@ Response 200
   "message": "Operation completed successfully",
   "data": [
     {
-      "id": "bb642cc8-254b-4967-880d-28aebb6cd9a6",
+      "id": "b6ae59fe-a3e8-4f83-9d0b-28fd426ef5b0",
       "number": "PO-000001",
-      "supplierId": "ff0fee90-4228-4ecc-9c25-eaf50c4cf6ff",
-      "warehouseId": "03412a35-9327-491c-9c4e-279fcd9c8f71",
+      "supplierId": "b7ffb4ca-8d93-4909-8bff-00808768a21f",
+      "warehouseId": "c2078797-f582-4af4-a3b8-d4bae80d6f78",
       "status": "DRAFT",
       "currency": "EGP",
       "subtotal": "50",
@@ -4073,20 +4120,20 @@ Response 200
         "taxNumber": null,
         "companyName": null
       },
-      "orderDate": "2026-12-28T19:21:03.245Z",
+      "orderDate": "2027-01-02T13:57:55.912Z",
       "expectedDate": null,
-      "createdById": "c7cce333-29e1-48af-ad60-2cb0fe922974",
+      "createdById": "d036ae3d-2311-4886-8d38-5715222ffab3",
       "approvedById": null,
       "approvedAt": null,
       "version": 2,
-      "createdAt": "2026-12-28T19:21:03.245Z",
-      "updatedAt": "2026-12-28T19:21:03.249Z",
+      "createdAt": "2027-01-02T13:57:55.912Z",
+      "updatedAt": "2027-01-02T13:57:55.915Z",
       "supplier": {
-        "id": "ff0fee90-4228-4ecc-9c25-eaf50c4cf6ff",
+        "id": "b7ffb4ca-8d93-4909-8bff-00808768a21f",
         "name": "Acme"
       },
       "warehouse": {
-        "id": "03412a35-9327-491c-9c4e-279fcd9c8f71",
+        "id": "c2078797-f582-4af4-a3b8-d4bae80d6f78",
         "name": "Main"
       },
       "itemCount": 1,
@@ -4096,7 +4143,7 @@ Response 200
     }
   ],
   "meta": {
-    "requestId": "93c34e75-5611-49b5-a559-c2c7f912a5f8",
+    "requestId": "146deedf-298b-4ac1-bc00-61751a12671b",
     "page": 1,
     "limit": 20,
     "total": 1,
@@ -4115,11 +4162,11 @@ Request
 
 ```json
 {
-  "supplierId": "69a8d535-db33-4e88-8196-5a66aa5fac56",
-  "warehouseId": "d29c1806-a957-41ab-8a27-a83aa34979ae",
+  "supplierId": "a4899c98-43a8-497d-a9aa-80f95e0661bf",
+  "warehouseId": "5c973185-02b6-4888-bc99-99a8b60a1bb9",
   "lines": [
     {
-      "productId": "37b7727f-646e-4f2c-8410-5dae0e1ad555",
+      "productId": "963e527a-a0de-4b5c-8efa-21c3642a88d1",
       "quantity": 10,
       "unitPrice": 100,
       "discountPercent": 10,
@@ -4137,10 +4184,10 @@ Response 201
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "dfaa1c6b-6053-44d0-aa94-6b27d3f06e7d",
+    "id": "40a643e1-56ef-4171-b120-54af4b613709",
     "number": "PO-000001",
-    "supplierId": "69a8d535-db33-4e88-8196-5a66aa5fac56",
-    "warehouseId": "d29c1806-a957-41ab-8a27-a83aa34979ae",
+    "supplierId": "a4899c98-43a8-497d-a9aa-80f95e0661bf",
+    "warehouseId": "5c973185-02b6-4888-bc99-99a8b60a1bb9",
     "status": "SUBMITTED",
     "currency": "EGP",
     "subtotal": "1000",
@@ -4155,27 +4202,27 @@ Response 201
       "taxNumber": null,
       "companyName": null
     },
-    "orderDate": "2026-12-28T19:20:58.728Z",
+    "orderDate": "2027-01-02T13:57:49.784Z",
     "expectedDate": null,
-    "createdById": "542e7637-666c-4ce7-91ae-a7210ae26012",
+    "createdById": "89822d8a-d57d-462f-b185-dfefd2ad2154",
     "approvedById": null,
     "approvedAt": null,
     "version": 2,
-    "createdAt": "2026-12-28T19:20:58.728Z",
-    "updatedAt": "2026-12-28T19:20:58.733Z",
+    "createdAt": "2027-01-02T13:57:49.784Z",
+    "updatedAt": "2027-01-02T13:57:49.788Z",
     "supplier": {
-      "id": "69a8d535-db33-4e88-8196-5a66aa5fac56",
+      "id": "a4899c98-43a8-497d-a9aa-80f95e0661bf",
       "name": "Acme Supplies"
     },
     "warehouse": {
-      "id": "d29c1806-a957-41ab-8a27-a83aa34979ae",
+      "id": "5c973185-02b6-4888-bc99-99a8b60a1bb9",
       "name": "Main"
     },
     "itemCount": 1,
     "lines": [
       {
-        "id": "61e48400-8e1d-4d90-848f-9e3cc6bf7ea8",
-        "productId": "37b7727f-646e-4f2c-8410-5dae0e1ad555",
+        "id": "34caca64-d04c-4756-af49-7d30874314f6",
+        "productId": "963e527a-a0de-4b5c-8efa-21c3642a88d1",
         "productName": "Widget",
         "sku": "W-1",
         "orderedQuantity": "10",
@@ -4194,7 +4241,7 @@ Response 201
     ]
   },
   "meta": {
-    "requestId": "7624403c-efe7-42cc-9822-600f93ea25cf"
+    "requestId": "e4d72007-9f56-4889-8561-60aeda306242"
   }
 }
 ```
@@ -4212,10 +4259,10 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "dfaa1c6b-6053-44d0-aa94-6b27d3f06e7d",
+    "id": "40a643e1-56ef-4171-b120-54af4b613709",
     "number": "PO-000001",
-    "supplierId": "69a8d535-db33-4e88-8196-5a66aa5fac56",
-    "warehouseId": "d29c1806-a957-41ab-8a27-a83aa34979ae",
+    "supplierId": "a4899c98-43a8-497d-a9aa-80f95e0661bf",
+    "warehouseId": "5c973185-02b6-4888-bc99-99a8b60a1bb9",
     "status": "PARTIALLY_RECEIVED",
     "currency": "EGP",
     "subtotal": "1000",
@@ -4230,27 +4277,27 @@ Response 200
       "taxNumber": null,
       "companyName": null
     },
-    "orderDate": "2026-12-28T19:20:58.728Z",
+    "orderDate": "2027-01-02T13:57:49.784Z",
     "expectedDate": null,
-    "createdById": "542e7637-666c-4ce7-91ae-a7210ae26012",
-    "approvedById": "542e7637-666c-4ce7-91ae-a7210ae26012",
-    "approvedAt": "2026-12-28T19:20:58.789Z",
+    "createdById": "89822d8a-d57d-462f-b185-dfefd2ad2154",
+    "approvedById": "89822d8a-d57d-462f-b185-dfefd2ad2154",
+    "approvedAt": "2027-01-02T13:57:49.837Z",
     "version": 4,
-    "createdAt": "2026-12-28T19:20:58.728Z",
-    "updatedAt": "2026-12-28T19:20:58.872Z",
+    "createdAt": "2027-01-02T13:57:49.784Z",
+    "updatedAt": "2027-01-02T13:57:49.895Z",
     "supplier": {
-      "id": "69a8d535-db33-4e88-8196-5a66aa5fac56",
+      "id": "a4899c98-43a8-497d-a9aa-80f95e0661bf",
       "name": "Acme Supplies"
     },
     "warehouse": {
-      "id": "d29c1806-a957-41ab-8a27-a83aa34979ae",
+      "id": "5c973185-02b6-4888-bc99-99a8b60a1bb9",
       "name": "Main"
     },
     "itemCount": 1,
     "lines": [
       {
-        "id": "61e48400-8e1d-4d90-848f-9e3cc6bf7ea8",
-        "productId": "37b7727f-646e-4f2c-8410-5dae0e1ad555",
+        "id": "34caca64-d04c-4756-af49-7d30874314f6",
+        "productId": "963e527a-a0de-4b5c-8efa-21c3642a88d1",
         "productName": "Widget",
         "sku": "W-1",
         "orderedQuantity": "10",
@@ -4265,11 +4312,11 @@ Response 200
     ],
     "receipts": [
       {
-        "id": "42fdc59d-25be-4a69-b32c-ba775e4c8737",
+        "id": "27d1c59b-cc68-4871-b6a4-79be79fe20cb",
         "number": "GRN-000001",
-        "transactionId": "615acbc2-75ac-47c4-8a35-ee41518ae14b",
+        "transactionId": "9975d6a7-bfec-459f-ae9e-f8e7e40cd3ce",
         "notes": null,
-        "createdAt": "2026-12-28T19:20:58.868Z"
+        "createdAt": "2027-01-02T13:57:49.893Z"
       }
     ],
     "allowedActions": [
@@ -4277,7 +4324,7 @@ Response 200
     ]
   },
   "meta": {
-    "requestId": "41261cbc-704a-44cf-bc7c-63b94b2b1224"
+    "requestId": "da52cc33-0f50-485e-9666-aa408948b6dc"
   }
 }
 ```
@@ -4292,11 +4339,11 @@ Request
 
 ```json
 {
-  "supplierId": "ff0fee90-4228-4ecc-9c25-eaf50c4cf6ff",
-  "warehouseId": "03412a35-9327-491c-9c4e-279fcd9c8f71",
+  "supplierId": "b7ffb4ca-8d93-4909-8bff-00808768a21f",
+  "warehouseId": "c2078797-f582-4af4-a3b8-d4bae80d6f78",
   "lines": [
     {
-      "productId": "d5605636-cfad-4c7d-8195-f7c07022abdc",
+      "productId": "e2bca8df-519f-4592-ac69-cff24b200a99",
       "quantity": 10,
       "unitPrice": 5
     }
@@ -4313,10 +4360,10 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "bb642cc8-254b-4967-880d-28aebb6cd9a6",
+    "id": "b6ae59fe-a3e8-4f83-9d0b-28fd426ef5b0",
     "number": "PO-000001",
-    "supplierId": "ff0fee90-4228-4ecc-9c25-eaf50c4cf6ff",
-    "warehouseId": "03412a35-9327-491c-9c4e-279fcd9c8f71",
+    "supplierId": "b7ffb4ca-8d93-4909-8bff-00808768a21f",
+    "warehouseId": "c2078797-f582-4af4-a3b8-d4bae80d6f78",
     "status": "DRAFT",
     "currency": "EGP",
     "subtotal": "50",
@@ -4331,27 +4378,27 @@ Response 200
       "taxNumber": null,
       "companyName": null
     },
-    "orderDate": "2026-12-28T19:21:03.245Z",
+    "orderDate": "2027-01-02T13:57:55.912Z",
     "expectedDate": null,
-    "createdById": "c7cce333-29e1-48af-ad60-2cb0fe922974",
+    "createdById": "d036ae3d-2311-4886-8d38-5715222ffab3",
     "approvedById": null,
     "approvedAt": null,
     "version": 3,
-    "createdAt": "2026-12-28T19:21:03.245Z",
-    "updatedAt": "2026-12-28T19:21:03.310Z",
+    "createdAt": "2027-01-02T13:57:55.912Z",
+    "updatedAt": "2027-01-02T13:57:55.958Z",
     "supplier": {
-      "id": "ff0fee90-4228-4ecc-9c25-eaf50c4cf6ff",
+      "id": "b7ffb4ca-8d93-4909-8bff-00808768a21f",
       "name": "Acme"
     },
     "warehouse": {
-      "id": "03412a35-9327-491c-9c4e-279fcd9c8f71",
+      "id": "c2078797-f582-4af4-a3b8-d4bae80d6f78",
       "name": "Main"
     },
     "itemCount": 1,
     "lines": [
       {
-        "id": "35c49c30-0eb7-4e94-8aed-67ac2eec965f",
-        "productId": "d5605636-cfad-4c7d-8195-f7c07022abdc",
+        "id": "efa004d1-707f-43c1-a9de-48de2acce939",
+        "productId": "e2bca8df-519f-4592-ac69-cff24b200a99",
         "productName": "Widget",
         "sku": "W-1",
         "orderedQuantity": "10",
@@ -4370,7 +4417,7 @@ Response 200
     ]
   },
   "meta": {
-    "requestId": "b8170689-5ec2-468a-b9ba-bae322954946"
+    "requestId": "66ba862e-f169-48b7-a1fe-dd41ae49529b"
   }
 }
 ```
@@ -4388,10 +4435,10 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "bb642cc8-254b-4967-880d-28aebb6cd9a6",
+    "id": "b6ae59fe-a3e8-4f83-9d0b-28fd426ef5b0",
     "number": "PO-000001",
-    "supplierId": "ff0fee90-4228-4ecc-9c25-eaf50c4cf6ff",
-    "warehouseId": "03412a35-9327-491c-9c4e-279fcd9c8f71",
+    "supplierId": "b7ffb4ca-8d93-4909-8bff-00808768a21f",
+    "warehouseId": "c2078797-f582-4af4-a3b8-d4bae80d6f78",
     "status": "SUBMITTED",
     "currency": "EGP",
     "subtotal": "50",
@@ -4406,27 +4453,27 @@ Response 200
       "taxNumber": null,
       "companyName": null
     },
-    "orderDate": "2026-12-28T19:21:03.245Z",
+    "orderDate": "2027-01-02T13:57:55.912Z",
     "expectedDate": null,
-    "createdById": "c7cce333-29e1-48af-ad60-2cb0fe922974",
+    "createdById": "d036ae3d-2311-4886-8d38-5715222ffab3",
     "approvedById": null,
     "approvedAt": null,
     "version": 4,
-    "createdAt": "2026-12-28T19:21:03.245Z",
-    "updatedAt": "2026-12-28T19:21:03.335Z",
+    "createdAt": "2027-01-02T13:57:55.912Z",
+    "updatedAt": "2027-01-02T13:57:55.974Z",
     "supplier": {
-      "id": "ff0fee90-4228-4ecc-9c25-eaf50c4cf6ff",
+      "id": "b7ffb4ca-8d93-4909-8bff-00808768a21f",
       "name": "Acme"
     },
     "warehouse": {
-      "id": "03412a35-9327-491c-9c4e-279fcd9c8f71",
+      "id": "c2078797-f582-4af4-a3b8-d4bae80d6f78",
       "name": "Main"
     },
     "itemCount": 1,
     "lines": [
       {
-        "id": "35c49c30-0eb7-4e94-8aed-67ac2eec965f",
-        "productId": "d5605636-cfad-4c7d-8195-f7c07022abdc",
+        "id": "efa004d1-707f-43c1-a9de-48de2acce939",
+        "productId": "e2bca8df-519f-4592-ac69-cff24b200a99",
         "productName": "Widget",
         "sku": "W-1",
         "orderedQuantity": "10",
@@ -4445,7 +4492,7 @@ Response 200
     ]
   },
   "meta": {
-    "requestId": "30381785-a047-4dc4-9160-51c9969c1448"
+    "requestId": "59921978-c52c-4708-bde3-b505a568cd91"
   }
 }
 ```
@@ -4463,10 +4510,10 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "dfaa1c6b-6053-44d0-aa94-6b27d3f06e7d",
+    "id": "40a643e1-56ef-4171-b120-54af4b613709",
     "number": "PO-000001",
-    "supplierId": "69a8d535-db33-4e88-8196-5a66aa5fac56",
-    "warehouseId": "d29c1806-a957-41ab-8a27-a83aa34979ae",
+    "supplierId": "a4899c98-43a8-497d-a9aa-80f95e0661bf",
+    "warehouseId": "5c973185-02b6-4888-bc99-99a8b60a1bb9",
     "status": "APPROVED",
     "currency": "EGP",
     "subtotal": "1000",
@@ -4481,27 +4528,27 @@ Response 200
       "taxNumber": null,
       "companyName": null
     },
-    "orderDate": "2026-12-28T19:20:58.728Z",
+    "orderDate": "2027-01-02T13:57:49.784Z",
     "expectedDate": null,
-    "createdById": "542e7637-666c-4ce7-91ae-a7210ae26012",
-    "approvedById": "542e7637-666c-4ce7-91ae-a7210ae26012",
-    "approvedAt": "2026-12-28T19:20:58.789Z",
+    "createdById": "89822d8a-d57d-462f-b185-dfefd2ad2154",
+    "approvedById": "89822d8a-d57d-462f-b185-dfefd2ad2154",
+    "approvedAt": "2027-01-02T13:57:49.837Z",
     "version": 3,
-    "createdAt": "2026-12-28T19:20:58.728Z",
-    "updatedAt": "2026-12-28T19:20:58.790Z",
+    "createdAt": "2027-01-02T13:57:49.784Z",
+    "updatedAt": "2027-01-02T13:57:49.838Z",
     "supplier": {
-      "id": "69a8d535-db33-4e88-8196-5a66aa5fac56",
+      "id": "a4899c98-43a8-497d-a9aa-80f95e0661bf",
       "name": "Acme Supplies"
     },
     "warehouse": {
-      "id": "d29c1806-a957-41ab-8a27-a83aa34979ae",
+      "id": "5c973185-02b6-4888-bc99-99a8b60a1bb9",
       "name": "Main"
     },
     "itemCount": 1,
     "lines": [
       {
-        "id": "61e48400-8e1d-4d90-848f-9e3cc6bf7ea8",
-        "productId": "37b7727f-646e-4f2c-8410-5dae0e1ad555",
+        "id": "34caca64-d04c-4756-af49-7d30874314f6",
+        "productId": "963e527a-a0de-4b5c-8efa-21c3642a88d1",
         "productName": "Widget",
         "sku": "W-1",
         "orderedQuantity": "10",
@@ -4520,7 +4567,7 @@ Response 200
     ]
   },
   "meta": {
-    "requestId": "77da3686-b4c0-42f0-a6f5-bccda73b9fc7"
+    "requestId": "99b1abaf-1ff0-4a50-bd7b-e3ccc49dc52c"
   }
 }
 ```
@@ -4538,10 +4585,10 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "bb642cc8-254b-4967-880d-28aebb6cd9a6",
+    "id": "b6ae59fe-a3e8-4f83-9d0b-28fd426ef5b0",
     "number": "PO-000001",
-    "supplierId": "ff0fee90-4228-4ecc-9c25-eaf50c4cf6ff",
-    "warehouseId": "03412a35-9327-491c-9c4e-279fcd9c8f71",
+    "supplierId": "b7ffb4ca-8d93-4909-8bff-00808768a21f",
+    "warehouseId": "c2078797-f582-4af4-a3b8-d4bae80d6f78",
     "status": "DRAFT",
     "currency": "EGP",
     "subtotal": "50",
@@ -4556,27 +4603,27 @@ Response 200
       "taxNumber": null,
       "companyName": null
     },
-    "orderDate": "2026-12-28T19:21:03.245Z",
+    "orderDate": "2027-01-02T13:57:55.912Z",
     "expectedDate": null,
-    "createdById": "c7cce333-29e1-48af-ad60-2cb0fe922974",
+    "createdById": "d036ae3d-2311-4886-8d38-5715222ffab3",
     "approvedById": null,
     "approvedAt": null,
     "version": 5,
-    "createdAt": "2026-12-28T19:21:03.245Z",
-    "updatedAt": "2026-12-28T19:21:03.364Z",
+    "createdAt": "2027-01-02T13:57:55.912Z",
+    "updatedAt": "2027-01-02T13:57:55.989Z",
     "supplier": {
-      "id": "ff0fee90-4228-4ecc-9c25-eaf50c4cf6ff",
+      "id": "b7ffb4ca-8d93-4909-8bff-00808768a21f",
       "name": "Acme"
     },
     "warehouse": {
-      "id": "03412a35-9327-491c-9c4e-279fcd9c8f71",
+      "id": "c2078797-f582-4af4-a3b8-d4bae80d6f78",
       "name": "Main"
     },
     "itemCount": 1,
     "lines": [
       {
-        "id": "35c49c30-0eb7-4e94-8aed-67ac2eec965f",
-        "productId": "d5605636-cfad-4c7d-8195-f7c07022abdc",
+        "id": "efa004d1-707f-43c1-a9de-48de2acce939",
+        "productId": "e2bca8df-519f-4592-ac69-cff24b200a99",
         "productName": "Widget",
         "sku": "W-1",
         "orderedQuantity": "10",
@@ -4595,7 +4642,7 @@ Response 200
     ]
   },
   "meta": {
-    "requestId": "7e75a705-bfb5-4f27-ba4a-ea99f45e4df7"
+    "requestId": "914c0cb0-051b-4135-9b8b-7b44d5564e65"
   }
 }
 ```
@@ -4613,10 +4660,10 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "bb642cc8-254b-4967-880d-28aebb6cd9a6",
+    "id": "b6ae59fe-a3e8-4f83-9d0b-28fd426ef5b0",
     "number": "PO-000001",
-    "supplierId": "ff0fee90-4228-4ecc-9c25-eaf50c4cf6ff",
-    "warehouseId": "03412a35-9327-491c-9c4e-279fcd9c8f71",
+    "supplierId": "b7ffb4ca-8d93-4909-8bff-00808768a21f",
+    "warehouseId": "c2078797-f582-4af4-a3b8-d4bae80d6f78",
     "status": "CANCELLED",
     "currency": "EGP",
     "subtotal": "50",
@@ -4631,27 +4678,27 @@ Response 200
       "taxNumber": null,
       "companyName": null
     },
-    "orderDate": "2026-12-28T19:21:03.245Z",
+    "orderDate": "2027-01-02T13:57:55.912Z",
     "expectedDate": null,
-    "createdById": "c7cce333-29e1-48af-ad60-2cb0fe922974",
+    "createdById": "d036ae3d-2311-4886-8d38-5715222ffab3",
     "approvedById": null,
     "approvedAt": null,
     "version": 6,
-    "createdAt": "2026-12-28T19:21:03.245Z",
-    "updatedAt": "2026-12-28T19:21:03.389Z",
+    "createdAt": "2027-01-02T13:57:55.912Z",
+    "updatedAt": "2027-01-02T13:57:56.004Z",
     "supplier": {
-      "id": "ff0fee90-4228-4ecc-9c25-eaf50c4cf6ff",
+      "id": "b7ffb4ca-8d93-4909-8bff-00808768a21f",
       "name": "Acme"
     },
     "warehouse": {
-      "id": "03412a35-9327-491c-9c4e-279fcd9c8f71",
+      "id": "c2078797-f582-4af4-a3b8-d4bae80d6f78",
       "name": "Main"
     },
     "itemCount": 1,
     "lines": [
       {
-        "id": "35c49c30-0eb7-4e94-8aed-67ac2eec965f",
-        "productId": "d5605636-cfad-4c7d-8195-f7c07022abdc",
+        "id": "efa004d1-707f-43c1-a9de-48de2acce939",
+        "productId": "e2bca8df-519f-4592-ac69-cff24b200a99",
         "productName": "Widget",
         "sku": "W-1",
         "orderedQuantity": "10",
@@ -4668,7 +4715,7 @@ Response 200
     "allowedActions": []
   },
   "meta": {
-    "requestId": "762a71aa-4973-4f34-b21c-29c7dd2ea57a"
+    "requestId": "6d592306-9312-4265-b348-ba3390233864"
   }
 }
 ```
@@ -4686,10 +4733,10 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "225289c7-d2c5-46f3-84e5-32dcae96e3a8",
+    "id": "e83d78ad-ddfe-4143-a1c0-cfcad3ddf9a5",
     "number": "PO-000002",
-    "supplierId": "ff0fee90-4228-4ecc-9c25-eaf50c4cf6ff",
-    "warehouseId": "03412a35-9327-491c-9c4e-279fcd9c8f71",
+    "supplierId": "b7ffb4ca-8d93-4909-8bff-00808768a21f",
+    "warehouseId": "c2078797-f582-4af4-a3b8-d4bae80d6f78",
     "status": "CLOSED",
     "currency": "EGP",
     "subtotal": "50",
@@ -4704,27 +4751,27 @@ Response 200
       "taxNumber": null,
       "companyName": null
     },
-    "orderDate": "2026-12-28T19:21:03.422Z",
+    "orderDate": "2027-01-02T13:57:56.026Z",
     "expectedDate": null,
-    "createdById": "c7cce333-29e1-48af-ad60-2cb0fe922974",
-    "approvedById": "4a9db0b0-a49b-4c78-abd6-5032bc6f6ab0",
-    "approvedAt": "2026-12-28T19:21:03.816Z",
+    "createdById": "d036ae3d-2311-4886-8d38-5715222ffab3",
+    "approvedById": "99ac8a49-f596-4e9c-bfce-756a6b9509d1",
+    "approvedAt": "2027-01-02T13:57:56.268Z",
     "version": 7,
-    "createdAt": "2026-12-28T19:21:03.422Z",
-    "updatedAt": "2026-12-28T19:21:03.978Z",
+    "createdAt": "2027-01-02T13:57:56.026Z",
+    "updatedAt": "2027-01-02T13:57:56.375Z",
     "supplier": {
-      "id": "ff0fee90-4228-4ecc-9c25-eaf50c4cf6ff",
+      "id": "b7ffb4ca-8d93-4909-8bff-00808768a21f",
       "name": "Acme"
     },
     "warehouse": {
-      "id": "03412a35-9327-491c-9c4e-279fcd9c8f71",
+      "id": "c2078797-f582-4af4-a3b8-d4bae80d6f78",
       "name": "Main"
     },
     "itemCount": 1,
     "lines": [
       {
-        "id": "0426e8b2-2dfa-4113-89f9-b7c1f37dba3e",
-        "productId": "d5605636-cfad-4c7d-8195-f7c07022abdc",
+        "id": "2dab60aa-0c7c-4021-b7f1-0bdd168e644f",
+        "productId": "e2bca8df-519f-4592-ac69-cff24b200a99",
         "productName": "Widget",
         "sku": "W-1",
         "orderedQuantity": "10",
@@ -4739,11 +4786,11 @@ Response 200
     ],
     "receipts": [
       {
-        "id": "2269778b-8b1e-4458-8845-b570a0a53c59",
+        "id": "883b0bc1-5817-46c5-9544-57db1777c179",
         "number": "GRN-000001",
-        "transactionId": "0193b787-d270-4123-92be-619969e560eb",
+        "transactionId": "c53c2c05-71a6-4616-b381-c9de3af5071e",
         "notes": null,
-        "createdAt": "2026-12-28T19:21:03.886Z"
+        "createdAt": "2027-01-02T13:57:56.312Z"
       }
     ],
     "allowedActions": [
@@ -4751,7 +4798,7 @@ Response 200
     ]
   },
   "meta": {
-    "requestId": "11081d1d-7e40-40ff-b8f3-c71d720dd6b5"
+    "requestId": "ef5588c0-6ba1-4e65-8435-af2b4e31f59e"
   }
 }
 ```
@@ -4768,7 +4815,7 @@ Request
 {
   "lines": [
     {
-      "lineId": "61e48400-8e1d-4d90-848f-9e3cc6bf7ea8",
+      "lineId": "34caca64-d04c-4756-af49-7d30874314f6",
       "quantity": 6
     }
   ]
@@ -4782,14 +4829,14 @@ Response 201
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "receiptId": "8efb0ef8-043b-44e3-b0a2-23756228365c",
+    "receiptId": "6d62c9f8-1c7e-444c-ac74-cd0deae69ce3",
     "receiptNumber": "GRN-000002",
     "transactionNumber": "TRX-000017",
     "order": {
-      "id": "dfaa1c6b-6053-44d0-aa94-6b27d3f06e7d",
+      "id": "40a643e1-56ef-4171-b120-54af4b613709",
       "number": "PO-000001",
-      "supplierId": "69a8d535-db33-4e88-8196-5a66aa5fac56",
-      "warehouseId": "d29c1806-a957-41ab-8a27-a83aa34979ae",
+      "supplierId": "a4899c98-43a8-497d-a9aa-80f95e0661bf",
+      "warehouseId": "5c973185-02b6-4888-bc99-99a8b60a1bb9",
       "status": "RECEIVED",
       "currency": "EGP",
       "subtotal": "1000",
@@ -4804,27 +4851,27 @@ Response 201
         "taxNumber": null,
         "companyName": null
       },
-      "orderDate": "2026-12-28T19:20:58.728Z",
+      "orderDate": "2027-01-02T13:57:49.784Z",
       "expectedDate": null,
-      "createdById": "542e7637-666c-4ce7-91ae-a7210ae26012",
-      "approvedById": "542e7637-666c-4ce7-91ae-a7210ae26012",
-      "approvedAt": "2026-12-28T19:20:58.789Z",
+      "createdById": "89822d8a-d57d-462f-b185-dfefd2ad2154",
+      "approvedById": "89822d8a-d57d-462f-b185-dfefd2ad2154",
+      "approvedAt": "2027-01-02T13:57:49.837Z",
       "version": 5,
-      "createdAt": "2026-12-28T19:20:58.728Z",
-      "updatedAt": "2026-12-28T19:20:58.948Z",
+      "createdAt": "2027-01-02T13:57:49.784Z",
+      "updatedAt": "2027-01-02T13:57:49.958Z",
       "supplier": {
-        "id": "69a8d535-db33-4e88-8196-5a66aa5fac56",
+        "id": "a4899c98-43a8-497d-a9aa-80f95e0661bf",
         "name": "Acme Supplies"
       },
       "warehouse": {
-        "id": "d29c1806-a957-41ab-8a27-a83aa34979ae",
+        "id": "5c973185-02b6-4888-bc99-99a8b60a1bb9",
         "name": "Main"
       },
       "itemCount": 1,
       "lines": [
         {
-          "id": "61e48400-8e1d-4d90-848f-9e3cc6bf7ea8",
-          "productId": "37b7727f-646e-4f2c-8410-5dae0e1ad555",
+          "id": "34caca64-d04c-4756-af49-7d30874314f6",
+          "productId": "963e527a-a0de-4b5c-8efa-21c3642a88d1",
           "productName": "Widget",
           "sku": "W-1",
           "orderedQuantity": "10",
@@ -4839,11 +4886,11 @@ Response 201
       ],
       "receipts": [
         {
-          "id": "8efb0ef8-043b-44e3-b0a2-23756228365c",
+          "id": "6d62c9f8-1c7e-444c-ac74-cd0deae69ce3",
           "number": "GRN-000002",
-          "transactionId": "5b31f736-cfea-4cd0-8012-6b8b2edc3cce",
+          "transactionId": "6c9f3508-50fa-426b-8cf8-fd34e2710b76",
           "notes": null,
-          "createdAt": "2026-12-28T19:20:58.945Z"
+          "createdAt": "2027-01-02T13:57:49.954Z"
         }
       ],
       "allowedActions": [
@@ -4852,7 +4899,7 @@ Response 201
     }
   },
   "meta": {
-    "requestId": "d58aec90-b40f-4478-b41f-7aaa68aadf94"
+    "requestId": "15670309-93cd-418a-92ac-0b1a3d187dc3"
   }
 }
 ```
@@ -4869,7 +4916,7 @@ Request
 {
   "lines": [
     {
-      "lineId": "0426e8b2-2dfa-4113-89f9-b7c1f37dba3e",
+      "lineId": "2dab60aa-0c7c-4021-b7f1-0bdd168e644f",
       "quantity": 1
     }
   ],
@@ -4884,10 +4931,10 @@ Response 201
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "225289c7-d2c5-46f3-84e5-32dcae96e3a8",
+    "id": "e83d78ad-ddfe-4143-a1c0-cfcad3ddf9a5",
     "number": "PO-000002",
-    "supplierId": "ff0fee90-4228-4ecc-9c25-eaf50c4cf6ff",
-    "warehouseId": "03412a35-9327-491c-9c4e-279fcd9c8f71",
+    "supplierId": "b7ffb4ca-8d93-4909-8bff-00808768a21f",
+    "warehouseId": "c2078797-f582-4af4-a3b8-d4bae80d6f78",
     "status": "PARTIALLY_RECEIVED",
     "currency": "EGP",
     "subtotal": "50",
@@ -4902,27 +4949,27 @@ Response 201
       "taxNumber": null,
       "companyName": null
     },
-    "orderDate": "2026-12-28T19:21:03.422Z",
+    "orderDate": "2027-01-02T13:57:56.026Z",
     "expectedDate": null,
-    "createdById": "c7cce333-29e1-48af-ad60-2cb0fe922974",
-    "approvedById": "4a9db0b0-a49b-4c78-abd6-5032bc6f6ab0",
-    "approvedAt": "2026-12-28T19:21:03.816Z",
+    "createdById": "d036ae3d-2311-4886-8d38-5715222ffab3",
+    "approvedById": "99ac8a49-f596-4e9c-bfce-756a6b9509d1",
+    "approvedAt": "2027-01-02T13:57:56.268Z",
     "version": 6,
-    "createdAt": "2026-12-28T19:21:03.422Z",
-    "updatedAt": "2026-12-28T19:21:03.950Z",
+    "createdAt": "2027-01-02T13:57:56.026Z",
+    "updatedAt": "2027-01-02T13:57:56.360Z",
     "supplier": {
-      "id": "ff0fee90-4228-4ecc-9c25-eaf50c4cf6ff",
+      "id": "b7ffb4ca-8d93-4909-8bff-00808768a21f",
       "name": "Acme"
     },
     "warehouse": {
-      "id": "03412a35-9327-491c-9c4e-279fcd9c8f71",
+      "id": "c2078797-f582-4af4-a3b8-d4bae80d6f78",
       "name": "Main"
     },
     "itemCount": 1,
     "lines": [
       {
-        "id": "0426e8b2-2dfa-4113-89f9-b7c1f37dba3e",
-        "productId": "d5605636-cfad-4c7d-8195-f7c07022abdc",
+        "id": "2dab60aa-0c7c-4021-b7f1-0bdd168e644f",
+        "productId": "e2bca8df-519f-4592-ac69-cff24b200a99",
         "productName": "Widget",
         "sku": "W-1",
         "orderedQuantity": "10",
@@ -4937,11 +4984,11 @@ Response 201
     ],
     "receipts": [
       {
-        "id": "2269778b-8b1e-4458-8845-b570a0a53c59",
+        "id": "883b0bc1-5817-46c5-9544-57db1777c179",
         "number": "GRN-000001",
-        "transactionId": "0193b787-d270-4123-92be-619969e560eb",
+        "transactionId": "c53c2c05-71a6-4616-b381-c9de3af5071e",
         "notes": null,
-        "createdAt": "2026-12-28T19:21:03.886Z"
+        "createdAt": "2027-01-02T13:57:56.312Z"
       }
     ],
     "allowedActions": [
@@ -4949,7 +4996,7 @@ Response 201
     ]
   },
   "meta": {
-    "requestId": "4ef1b134-0a4d-4580-b597-037003eff711"
+    "requestId": "2f7dd88b-5c3c-452b-87a2-3fd1d0dd2973"
   }
 }
 ```
@@ -4972,18 +5019,18 @@ Response 200
   "message": "Operation completed successfully",
   "data": [
     {
-      "id": "7251025e-a133-4623-ab92-fefc6f77bbab",
+      "id": "62e33e86-d5b5-4cf5-a4ae-a6c252828a80",
       "type": "PURCHASE_ORDER",
       "title": "Purchase order PO-000002",
       "body": "Status: APPROVED",
       "resourceType": "purchase_order",
-      "resourceId": "225289c7-d2c5-46f3-84e5-32dcae96e3a8",
+      "resourceId": "e83d78ad-ddfe-4143-a1c0-cfcad3ddf9a5",
       "readAt": null,
-      "createdAt": "2026-12-28T19:21:04.001Z"
+      "createdAt": "2027-01-02T13:57:56.388Z"
     }
   ],
   "meta": {
-    "requestId": "928b698b-e6fc-4dea-9d22-46191b873394",
+    "requestId": "4cf2ad64-0f96-4fe6-893d-e2fb52ecf23e",
     "page": 1,
     "limit": 20,
     "total": 10,
@@ -5008,7 +5055,7 @@ Response 200
     "count": 6
   },
   "meta": {
-    "requestId": "8b1dd651-f20a-4850-b9f7-d3963b35fd14"
+    "requestId": "d2503600-063d-4d42-9711-896cd8b2227d"
   }
 }
 ```
@@ -5035,7 +5082,7 @@ Response 200
     }
   ],
   "meta": {
-    "requestId": "b222dbb9-9eff-4be4-a43a-63cc88143f7c"
+    "requestId": "7e611bd0-83e5-4f69-94cd-df3121ab0549"
   }
 }
 ```
@@ -5068,7 +5115,7 @@ Response 200
     "email": false
   },
   "meta": {
-    "requestId": "78d98a3c-4b91-4347-91a2-a400ec568f4e"
+    "requestId": "3542316b-45c9-4b69-bc14-a7598aea7552"
   }
 }
 ```
@@ -5086,10 +5133,10 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "updated": 9
+    "updated": 0
   },
   "meta": {
-    "requestId": "8827647d-b3e4-421e-b3e3-0b988d55d6da"
+    "requestId": "8c12aa2e-98e6-4c79-843f-7bdeadbf822f"
   }
 }
 ```
@@ -5107,18 +5154,18 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "7251025e-a133-4623-ab92-fefc6f77bbab",
+    "id": "62e33e86-d5b5-4cf5-a4ae-a6c252828a80",
     "type": "PURCHASE_ORDER",
     "title": "Purchase order PO-000002",
     "body": "Status: APPROVED",
     "resourceType": "purchase_order",
-    "resourceId": "225289c7-d2c5-46f3-84e5-32dcae96e3a8",
+    "resourceId": "e83d78ad-ddfe-4143-a1c0-cfcad3ddf9a5",
     "readAt": null,
-    "createdAt": "2026-12-28T19:21:04.001Z",
+    "createdAt": "2027-01-02T13:57:56.388Z",
     "canOpen": true
   },
   "meta": {
-    "requestId": "63af2b50-a4c5-4724-84da-86bfa0ebbe73"
+    "requestId": "a7a9172d-6c37-48e0-b806-31f38ecf4785"
   }
 }
 ```
@@ -5136,11 +5183,11 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "7251025e-a133-4623-ab92-fefc6f77bbab",
+    "id": "62e33e86-d5b5-4cf5-a4ae-a6c252828a80",
     "read": true
   },
   "meta": {
-    "requestId": "f3f6fe94-4882-4b7a-b3d1-26d1a4d6d4f2"
+    "requestId": "8af98be4-d1aa-4c37-a8a2-2872307cb6c5"
   }
 }
 ```
@@ -5168,7 +5215,7 @@ Response 200
     "registered": true
   },
   "meta": {
-    "requestId": "87f67ef8-aa7d-4bc7-b122-a07f57d80c93"
+    "requestId": "edce0153-c24e-4fb3-8bc0-7b71ce837af7"
   }
 }
 ```
@@ -5187,7 +5234,7 @@ Response 200
     "registered": false
   },
   "meta": {
-    "requestId": "ed2ac0fc-6bfc-49e5-91d8-850808664281"
+    "requestId": "81c04af1-19d1-4ff7-9055-0fcba169dc71"
   }
 }
 ```
@@ -5227,17 +5274,17 @@ Response 200
     ],
     "stockMovement": [
       {
-        "date": "2026-12-28",
+        "date": "2027-01-02",
         "in": "280",
         "out": "230"
       }
     ],
     "recentTransactions": [
       {
-        "id": "5b31f736-cfea-4cd0-8012-6b8b2edc3cce",
+        "id": "6c9f3508-50fa-426b-8cf8-fd34e2710b76",
         "number": "TRX-000017",
         "type": "PURCHASE_RECEIPT",
-        "occurredAt": "2026-12-28T19:20:58.937Z"
+        "occurredAt": "2027-01-02T13:57:49.947Z"
       }
     ],
     "pendingApprovals": {
@@ -5247,24 +5294,24 @@ Response 200
     "memberCount": 3,
     "recentActivities": [
       {
-        "id": "224161b4-970d-410b-9c7d-904a01fa1f5f",
-        "organizationId": "4f7253e6-5688-4225-af49-d02c6208243a",
-        "actorUserId": "542e7637-666c-4ce7-91ae-a7210ae26012",
+        "id": "4802a577-4b50-4ea5-bacf-fa56c86c1f42",
+        "organizationId": "803baefd-f308-4d51-b876-a1b3c9aa35c5",
+        "actorUserId": "89822d8a-d57d-462f-b185-dfefd2ad2154",
         "action": "report.export_requested",
         "entity": "report_export",
-        "entityId": "5ddccddd-e8e0-4318-9ebd-f404e8024b09",
+        "entityId": "4c3a1dda-3414-4937-80b8-93299138a50d",
         "metadata": {
           "type": "inventory",
           "format": "pdf"
         },
-        "requestId": "e19e9dcc-bcf7-4300-a42f-e5e08a093278",
+        "requestId": "4228ca88-ebe3-44a8-b259-7aa31c16ce32",
         "ip": "10.0.0.104",
-        "createdAt": "2026-12-28T19:20:59.267Z"
+        "createdAt": "2027-01-02T13:57:50.186Z"
       }
     ]
   },
   "meta": {
-    "requestId": "f55d4dd1-0b68-4b52-9125-f95f9eff8652"
+    "requestId": "2f189dc9-1884-45fd-8de7-c8cf135b1030"
   }
 }
 ```
@@ -5292,7 +5339,7 @@ Response 200
     ]
   },
   "meta": {
-    "requestId": "83cbc482-74a2-4d4e-bc85-a9d8252b9015"
+    "requestId": "2e153e69-0361-47af-9e41-757c8154522e"
   }
 }
 ```
@@ -5311,7 +5358,7 @@ Response 200
   "message": "Operation completed successfully",
   "data": [],
   "meta": {
-    "requestId": "ea9e87d0-2ca6-4e81-aa53-5787af6657d0",
+    "requestId": "ccbbc904-bd78-4374-8b4e-4031dde39663",
     "page": 1,
     "limit": 20,
     "total": 0,
@@ -5333,16 +5380,16 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "2e742905-323a-470a-942c-3d161d3d8d17",
+    "id": "0919527b-77ca-444e-bb22-dbf52fda8c52",
     "type": "inventory",
     "format": "xlsx",
     "status": "READY",
     "error": null,
-    "createdAt": "2026-12-28T19:20:59.084Z",
-    "downloadUrl": "http://localhost:3000/api/v1/files/download/96fb77a9-43f7-46ac-8dfd-ef5153168ef2?exp=1798485959&sig=<redacted>"
+    "createdAt": "2027-01-02T13:57:50.065Z",
+    "downloadUrl": "http://localhost:3000/api/v1/files/download/fc52a834-ffc4-43ff-95c9-3cc15aa55d38?exp=1798898570&sig=<redacted>"
   },
   "meta": {
-    "requestId": "0784073a-bce2-43b9-9221-c429872c6663"
+    "requestId": "d3d21869-55fb-4316-a8f2-66a9c4913def"
   }
 }
 ```
@@ -5372,7 +5419,7 @@ Response 200
       {
         "number": "TRX-000017",
         "type": "PURCHASE_RECEIPT",
-        "occurredAt": "2026-12-28T19:20:58.937Z",
+        "occurredAt": "2027-01-02T13:57:49.947Z",
         "product": "Widget",
         "sku": "W-1",
         "warehouse": "Main",
@@ -5387,7 +5434,7 @@ Response 200
     "total": 17
   },
   "meta": {
-    "requestId": "d1a34059-be43-4636-9a5c-4c8b592c7c2d"
+    "requestId": "af89b555-7db3-485b-8756-c04ec6f83403"
   }
 }
 ```
@@ -5413,11 +5460,11 @@ Response 201
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "2e742905-323a-470a-942c-3d161d3d8d17",
+    "id": "0919527b-77ca-444e-bb22-dbf52fda8c52",
     "status": "PENDING"
   },
   "meta": {
-    "requestId": "84ed3b34-2761-45cc-960a-ce1731563c86"
+    "requestId": "978dc1a4-7055-4ea1-859c-3940fbf4c750"
   }
 }
 ```
@@ -5438,7 +5485,7 @@ Response 200
   "message": "Operation completed successfully",
   "data": [
     {
-      "id": "af8b3e97-640e-40a2-8745-6473b61af370",
+      "id": "bd883d8a-5f74-4fdb-9e64-0a75571c0eaf",
       "code": "PRO",
       "name": "Pro",
       "currency": "EGP",
@@ -5448,12 +5495,12 @@ Response 200
       "maxMembers": 20,
       "maxProducts": 5000,
       "active": true,
-      "createdAt": "2026-12-28T19:20:55.252Z",
-      "updatedAt": "2026-12-28T19:20:55.252Z"
+      "createdAt": "2027-01-02T13:57:47.281Z",
+      "updatedAt": "2027-01-02T13:57:47.281Z"
     }
   ],
   "meta": {
-    "requestId": "8e83dac5-d7f5-4a4a-9419-ce89cfc52fcb"
+    "requestId": "a2a81d93-d80f-40bd-b07c-d52fe7199e73"
   }
 }
 ```
@@ -5472,7 +5519,7 @@ Response 200
   "message": "Operation completed successfully",
   "data": {
     "effectivePlan": {
-      "id": "af8b3e97-640e-40a2-8745-6473b61af370",
+      "id": "bd883d8a-5f74-4fdb-9e64-0a75571c0eaf",
       "code": "TRIAL",
       "name": "Free trial",
       "currency": "EGP",
@@ -5482,13 +5529,13 @@ Response 200
       "maxMembers": null,
       "maxProducts": null,
       "active": true,
-      "createdAt": "2026-12-28T19:20:55.252Z",
-      "updatedAt": "2026-12-28T19:20:55.252Z"
+      "createdAt": "2027-01-02T13:57:47.281Z",
+      "updatedAt": "2027-01-02T13:57:47.281Z"
     },
     "status": "TRIALING",
     "interval": "MONTHLY",
-    "currentPeriodStart": "2026-12-28T19:21:04.886Z",
-    "currentPeriodEnd": "2027-01-11T19:21:04.852Z",
+    "currentPeriodStart": "2027-01-02T13:57:51.362Z",
+    "currentPeriodEnd": "2027-01-16T13:57:51.340Z",
     "cancelAtPeriodEnd": false,
     "pendingPlan": null,
     "usage": {
@@ -5505,7 +5552,7 @@ Response 200
     "renewal": "MANUAL"
   },
   "meta": {
-    "requestId": "3581a4c9-9d52-444b-9755-8a4b5b8294a8"
+    "requestId": "e6c660ea-f22c-4389-9f84-ebdce71d02b8"
   }
 }
 ```
@@ -5534,14 +5581,14 @@ Response 201
   "message": "Operation completed successfully",
   "data": {
     "type": "CHECKOUT",
-    "invoiceId": "58a36e1d-701a-44eb-b687-ed6382e491de",
-    "number": "INV-202612-08A91DCB9E",
+    "invoiceId": "11465c4d-e78e-4ac6-81fc-ea9bdc59daa6",
+    "number": "INV-202701-B1F3C7F0BC",
     "amountMinor": 149900,
     "currency": "EGP",
     "checkoutUrl": "https://accept.paymob.com/unifiedcheckout/?publicKey=pk_test&clientSecret=cs_9013"
   },
   "meta": {
-    "requestId": "c2314663-49d9-44fc-89a1-609c13e39074"
+    "requestId": "e575770d-dd4f-46c7-b054-dde9119a20d8"
   }
 }
 ```
@@ -5560,10 +5607,10 @@ Response 200
   "message": "Operation completed successfully",
   "data": {
     "cancelAtPeriodEnd": true,
-    "currentPeriodEnd": "2027-01-11T19:21:00.825Z"
+    "currentPeriodEnd": "2027-01-16T13:57:54.226Z"
   },
   "meta": {
-    "requestId": "b2095125-0e98-4a7a-aa6e-6ef4958f6986"
+    "requestId": "001b9bed-7c4b-45fd-9be6-cc3d640c54ba"
   }
 }
 ```
@@ -5582,10 +5629,10 @@ Response 200
   "message": "Operation completed successfully",
   "data": {
     "cancelAtPeriodEnd": false,
-    "currentPeriodEnd": "2027-01-11T19:21:00.825Z"
+    "currentPeriodEnd": "2027-01-16T13:57:54.226Z"
   },
   "meta": {
-    "requestId": "45dc10e9-7b3f-432e-8408-08d8f7ab8b9a"
+    "requestId": "d4f4b51c-0e9b-44b9-98f9-5ef21b27e6f7"
   }
 }
 ```
@@ -5606,8 +5653,8 @@ Response 200
   "message": "Operation completed successfully",
   "data": [
     {
-      "id": "7a41644e-713a-4932-8ba9-a38382caa3d9",
-      "number": "INV-202612-040CBF5D9B",
+      "id": "cbfe8de2-0bab-49f3-9e53-a6b437879581",
+      "number": "INV-202701-7E81FA7764",
       "plan": "PRO",
       "planName": "Pro",
       "interval": "MONTHLY",
@@ -5617,12 +5664,12 @@ Response 200
       "paidAt": null,
       "periodStart": null,
       "periodEnd": null,
-      "createdAt": "2026-12-28T19:21:06.022Z",
+      "createdAt": "2027-01-02T13:57:52.177Z",
       "checkoutUrl": null
     }
   ],
   "meta": {
-    "requestId": "53434b18-0c81-4b46-b072-183b8ad557b0",
+    "requestId": "7323000e-7ac5-48b5-b3c9-f14925886a69",
     "page": 1,
     "limit": 20,
     "total": 6,
@@ -5644,8 +5691,8 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "1587b46d-9778-42e7-8083-185a8a2fc0be",
-    "number": "INV-T-1798485664156",
+    "id": "ec29c6c6-a723-4d15-8deb-5cd5c780c2c1",
+    "number": "INV-T-1798898276479",
     "plan": "PRO",
     "planName": "Pro",
     "interval": "MONTHLY",
@@ -5655,11 +5702,11 @@ Response 200
     "paidAt": null,
     "periodStart": null,
     "periodEnd": null,
-    "createdAt": "2026-12-28T19:21:04.157Z",
+    "createdAt": "2027-01-02T13:57:56.480Z",
     "checkoutUrl": null
   },
   "meta": {
-    "requestId": "2ae9f236-be2b-4374-a536-ed87fc17fb4b"
+    "requestId": "bb585aed-e7f2-4a9b-921c-d03e02008fcc"
   }
 }
 ```
@@ -5686,15 +5733,15 @@ Response 200
   "message": "Operation completed successfully",
   "data": [
     {
-      "id": "59698cc9-f7b5-4aaf-803c-4efbe9db8bbe",
+      "id": "17d33281-b5ae-4563-8a2a-a3b39a75caf4",
       "brand": "Visa",
       "maskedPan": "**** 1111",
       "isDefault": false,
-      "createdAt": "2026-12-28T19:21:06.039Z"
+      "createdAt": "2027-01-02T13:57:52.187Z"
     }
   ],
   "meta": {
-    "requestId": "0eedfd69-bd41-4788-9e32-0384aa2ec5aa"
+    "requestId": "d54ca157-5c2d-432e-9041-3c288ba0bb9d"
   }
 }
 ```
@@ -5712,11 +5759,11 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "8f306ed0-b9ef-468e-bbd8-12deda630d4d",
+    "id": "8c414a14-2651-4a3b-9f58-36379692faf9",
     "isDefault": true
   },
   "meta": {
-    "requestId": "ab982afc-c40f-4d73-b83b-8f563d5a8789"
+    "requestId": "523c11eb-6fe9-4973-9716-154fdca867a9"
   }
 }
 ```
@@ -5734,10 +5781,10 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "8f306ed0-b9ef-468e-bbd8-12deda630d4d"
+    "id": "8c414a14-2651-4a3b-9f58-36379692faf9"
   },
   "meta": {
-    "requestId": "b4a0286b-73dc-4a8c-b7a8-4a480e199697"
+    "requestId": "badd197b-191b-48b3-ae37-769d8e77f2d1"
   }
 }
 ```
@@ -5795,7 +5842,7 @@ Response 200
     "received": true
   },
   "meta": {
-    "requestId": "d46667ea-0774-4c48-be40-00a076b293e4"
+    "requestId": "dcdfa708-4b1d-44db-aa86-9040f12dc508"
   }
 }
 ```
@@ -5816,14 +5863,14 @@ Response 200
     "organizations": [
       {
         "status": "ACTIVE",
-        "count": 6
+        "count": 4
       }
     ],
-    "newOrganizationsLast30Days": 6,
+    "newOrganizationsLast30Days": 4,
     "users": [
       {
         "status": "ACTIVE",
-        "count": 17
+        "count": 11
       }
     ],
     "subscriptions": [
@@ -5842,7 +5889,7 @@ Response 200
     ]
   },
   "meta": {
-    "requestId": "fc2dff0b-191f-4b51-8ba2-beef14043d7a"
+    "requestId": "4d2c8fb5-4ca1-42fd-945f-6cfb58d74745"
   }
 }
 ```
@@ -5861,16 +5908,16 @@ Response 200
   "message": "Operation completed successfully",
   "data": [
     {
-      "id": "90fdcfc5-5575-4694-bba2-db4485c91553",
+      "id": "16b0cb85-651e-428c-9aec-64bf55061619",
       "name": "Paying Org",
       "status": "ACTIVE",
-      "createdAt": "2026-12-28T19:21:04.852Z",
+      "createdAt": "2027-01-02T13:57:51.340Z",
       "plan": "PRO",
       "subscriptionStatus": "EXPIRED"
     }
   ],
   "meta": {
-    "requestId": "01e5be3c-815b-4962-a909-ff422f9565d5",
+    "requestId": "fac20f64-32b1-4331-bac1-6c32e46867a3",
     "page": 1,
     "limit": 20,
     "total": 1,
@@ -5890,19 +5937,19 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "90fdcfc5-5575-4694-bba2-db4485c91553",
+    "id": "16b0cb85-651e-428c-9aec-64bf55061619",
     "name": "Paying Org",
     "businessType": null,
     "email": null,
     "phone": null,
     "status": "ACTIVE",
     "currency": "EGP",
-    "createdAt": "2026-12-28T19:21:04.852Z",
+    "createdAt": "2027-01-02T13:57:51.340Z",
     "owners": [
       {
-        "id": "1a7da20e-462d-49a8-ae7b-dae64798681e",
+        "id": "5daeaf1b-b09e-4d50-859a-861dcfb6ef3e",
         "name": "payer",
-        "email": "payer-1-1798485664775@example.com"
+        "email": "payer-1-1798898271271@example.com"
       }
     ],
     "usage": {
@@ -5911,20 +5958,20 @@ Response 200
       "products": 0
     },
     "subscription": {
-      "id": "26e81a39-6e8a-4729-83f6-5391cea13cbd",
-      "organizationId": "90fdcfc5-5575-4694-bba2-db4485c91553",
-      "planId": "af8b3e97-640e-40a2-8745-6473b61af370",
+      "id": "04d1e052-bf21-44af-bcc8-0034f70258e6",
+      "organizationId": "16b0cb85-651e-428c-9aec-64bf55061619",
+      "planId": "bd883d8a-5f74-4fdb-9e64-0a75571c0eaf",
       "pendingPlanId": null,
       "status": "EXPIRED",
       "interval": "MONTHLY",
-      "currentPeriodStart": "2026-12-28T19:21:05.239Z",
-      "currentPeriodEnd": "2026-11-28T19:21:06.527Z",
+      "currentPeriodStart": "2027-01-02T13:57:51.615Z",
+      "currentPeriodEnd": "2026-12-03T13:57:52.545Z",
       "cancelAtPeriodEnd": false,
-      "trialEndsAt": "2027-01-11T19:21:04.852Z",
-      "createdAt": "2026-12-28T19:21:04.887Z",
-      "updatedAt": "2026-12-28T19:21:06.534Z",
+      "trialEndsAt": "2027-01-16T13:57:51.340Z",
+      "createdAt": "2027-01-02T13:57:51.362Z",
+      "updatedAt": "2027-01-02T13:57:52.550Z",
       "plan": {
-        "id": "af8b3e97-640e-40a2-8745-6473b61af370",
+        "id": "bd883d8a-5f74-4fdb-9e64-0a75571c0eaf",
         "code": "PRO",
         "name": "Pro",
         "currency": "EGP",
@@ -5934,24 +5981,24 @@ Response 200
         "maxMembers": 20,
         "maxProducts": 5000,
         "active": true,
-        "createdAt": "2026-12-28T19:20:55.252Z",
-        "updatedAt": "2026-12-28T19:20:55.252Z"
+        "createdAt": "2027-01-02T13:57:47.281Z",
+        "updatedAt": "2027-01-02T13:57:47.281Z"
       }
     },
     "invoices": [
       {
-        "id": "7a41644e-713a-4932-8ba9-a38382caa3d9",
-        "number": "INV-202612-040CBF5D9B",
+        "id": "cbfe8de2-0bab-49f3-9e53-a6b437879581",
+        "number": "INV-202701-7E81FA7764",
         "status": "PENDING",
         "amountMinor": 49900,
         "currency": "EGP",
-        "createdAt": "2026-12-28T19:21:06.022Z",
+        "createdAt": "2027-01-02T13:57:52.177Z",
         "paidAt": null
       }
     ]
   },
   "meta": {
-    "requestId": "fa90417d-782a-41c3-a2cd-a07e88c13d13"
+    "requestId": "b31e3868-0293-4e5e-9136-20cd881aebf2"
   }
 }
 ```
@@ -5976,11 +6023,11 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "90fdcfc5-5575-4694-bba2-db4485c91553",
+    "id": "16b0cb85-651e-428c-9aec-64bf55061619",
     "status": "SUSPENDED"
   },
   "meta": {
-    "requestId": "1a09d686-5566-4389-8fb9-74ebb985f8f8"
+    "requestId": "046be32f-39d2-4acd-a094-f9397fdfc15a"
   }
 }
 ```
@@ -6006,13 +6053,13 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "organizationId": "90fdcfc5-5575-4694-bba2-db4485c91553",
+    "organizationId": "16b0cb85-651e-428c-9aec-64bf55061619",
     "plan": "BUSINESS",
     "status": "ACTIVE",
     "currentPeriodEnd": null
   },
   "meta": {
-    "requestId": "7d8ce71f-7927-4e1b-976e-090ce8f47972"
+    "requestId": "16b31bd5-f302-4fd6-9c05-d287b6446677"
   }
 }
 ```
@@ -6039,10 +6086,10 @@ Response 200
     "total": 0,
     "page": 1,
     "limit": 20,
-    "grantExpiresAt": "2026-12-28T21:21:06.661Z"
+    "grantExpiresAt": "2027-01-02T15:57:52.651Z"
   },
   "meta": {
-    "requestId": "6ed58690-beaa-4cf9-be5a-7dfe9dfc158d"
+    "requestId": "f51ea5ef-d97b-467f-bcea-e56784706fce"
   }
 }
 ```
@@ -6061,21 +6108,21 @@ Response 200
   "message": "Operation completed successfully",
   "data": [
     {
-      "id": "47b1407f-d505-4969-9de6-7210c9928d14",
+      "id": "06e9eea8-6a8d-419a-850d-9f711b7ce6af",
       "name": "accountant",
-      "email": "accountant-72-1798485666234@example.com",
+      "email": "accountant-72-1798898272329@example.com",
       "status": "ACTIVE",
       "isPlatformAdmin": false,
-      "createdAt": "2026-12-28T19:21:06.281Z",
-      "verifiedAt": "2026-12-28T19:21:06.314Z",
+      "createdAt": "2027-01-02T13:57:52.355Z",
+      "verifiedAt": "2027-01-02T13:57:52.375Z",
       "organizations": 1
     }
   ],
   "meta": {
-    "requestId": "7221ef5c-7f11-4859-92e5-53283c229597",
+    "requestId": "3b85d62a-5536-4e40-9618-25cc9ef6265a",
     "page": 1,
     "limit": 20,
-    "total": 17,
+    "total": 12,
     "totalPages": 1
   }
 }
@@ -6101,11 +6148,11 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "1a7da20e-462d-49a8-ae7b-dae64798681e",
+    "id": "5daeaf1b-b09e-4d50-859a-861dcfb6ef3e",
     "status": "SUSPENDED"
   },
   "meta": {
-    "requestId": "18299caa-7556-4189-8d57-b4731cb3d421"
+    "requestId": "d96d5633-c47b-4463-b49c-ffe3c063112c"
   }
 }
 ```
@@ -6122,7 +6169,7 @@ Response 200
   "message": "Operation completed successfully",
   "data": [
     {
-      "id": "c98d23ef-3656-4540-955f-246ce1edb645",
+      "id": "0532bbb0-28ad-42c4-b5e6-1a7ee982fd91",
       "code": "FREE",
       "name": "Free",
       "currency": "EGP",
@@ -6132,12 +6179,12 @@ Response 200
       "maxMembers": 3,
       "maxProducts": 100,
       "active": true,
-      "createdAt": "2026-12-28T19:20:55.252Z",
-      "updatedAt": "2026-12-28T19:20:55.252Z"
+      "createdAt": "2027-01-02T13:57:47.281Z",
+      "updatedAt": "2027-01-02T13:57:47.281Z"
     }
   ],
   "meta": {
-    "requestId": "4f660bfb-6305-4af0-ad46-d0588054a1b3"
+    "requestId": "8f10a6ae-7a14-4301-8637-5b925b96188d"
   }
 }
 ```
@@ -6150,7 +6197,7 @@ Request
 
 ```json
 {
-  "code": "T1798485664320",
+  "code": "T1798898276593",
   "name": "Trial plan",
   "priceMonthly": 100,
   "priceYearly": 1000
@@ -6164,8 +6211,8 @@ Response 201
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "218f9095-20d8-49dd-9cc2-58b4e12f44ec",
-    "code": "T1798485664320",
+    "id": "fa77b7ea-2ef5-442d-a17d-66bb1587f4bd",
+    "code": "T1798898276593",
     "name": "Trial plan",
     "currency": "EGP",
     "priceMonthly": 100,
@@ -6174,11 +6221,11 @@ Response 201
     "maxMembers": null,
     "maxProducts": null,
     "active": true,
-    "createdAt": "2026-12-28T19:21:04.325Z",
-    "updatedAt": "2026-12-28T19:21:04.325Z"
+    "createdAt": "2027-01-02T13:57:56.597Z",
+    "updatedAt": "2027-01-02T13:57:56.597Z"
   },
   "meta": {
-    "requestId": "38ee880d-1cd8-46b3-94df-371fe254a7a6"
+    "requestId": "8b1823e2-670e-42b4-8c1b-b44c423a2a1d"
   }
 }
 ```
@@ -6202,8 +6249,8 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "218f9095-20d8-49dd-9cc2-58b4e12f44ec",
-    "code": "T1798485664320",
+    "id": "fa77b7ea-2ef5-442d-a17d-66bb1587f4bd",
+    "code": "T1798898276593",
     "name": "Trial plan",
     "currency": "EGP",
     "priceMonthly": 100,
@@ -6212,11 +6259,11 @@ Response 200
     "maxMembers": null,
     "maxProducts": null,
     "active": false,
-    "createdAt": "2026-12-28T19:21:04.325Z",
-    "updatedAt": "2026-12-28T19:21:04.334Z"
+    "createdAt": "2027-01-02T13:57:56.597Z",
+    "updatedAt": "2027-01-02T13:57:56.604Z"
   },
   "meta": {
-    "requestId": "eecd043c-eedc-4460-936e-4e0c9353fd81"
+    "requestId": "45e17f9e-3221-4190-9fe1-5a5e12ffcead"
   }
 }
 ```
@@ -6235,7 +6282,7 @@ Response 200
   "message": "Operation completed successfully",
   "data": [],
   "meta": {
-    "requestId": "06f7aca5-eb61-426c-9660-38729b54f53f",
+    "requestId": "591e1cd6-6c1f-4904-9d6d-99664a7e8a40",
     "page": 1,
     "limit": 20,
     "total": 0,
@@ -6258,27 +6305,27 @@ Response 200
   "message": "Operation completed successfully",
   "data": [
     {
-      "id": "168e6fea-fb96-4135-85eb-8cc7a2878fdc",
+      "id": "16f0e7cb-272d-4128-9e36-db851be9c764",
       "organizationId": null,
-      "actorUserId": "1a17a52f-05da-48de-98bf-27958b6467d3",
+      "actorUserId": "cd2fe4c8-5e2e-4084-9c38-21c7107a2766",
       "action": "platform.user_status",
       "entity": "user",
-      "entityId": "1a7da20e-462d-49a8-ae7b-dae64798681e",
+      "entityId": "5daeaf1b-b09e-4d50-859a-861dcfb6ef3e",
       "metadata": {
         "to": "SUSPENDED",
         "from": "ACTIVE",
         "reason": "Abuse report"
       },
-      "requestId": "18299caa-7556-4189-8d57-b4731cb3d421",
+      "requestId": "d96d5633-c47b-4463-b49c-ffe3c063112c",
       "ip": "10.0.0.103",
-      "createdAt": "2026-12-28T19:21:06.771Z"
+      "createdAt": "2027-01-02T13:57:52.732Z"
     }
   ],
   "meta": {
-    "requestId": "a4182bbd-31da-4dfc-a64b-ed7f5f95da24",
+    "requestId": "17ad5505-3ca0-4110-ad9b-66ac511c5587",
     "page": 1,
     "limit": 20,
-    "total": 9,
+    "total": 7,
     "totalPages": 1
   }
 }
@@ -6300,7 +6347,7 @@ Response 200
   "message": "Operation completed successfully",
   "data": [],
   "meta": {
-    "requestId": "b8ed6b53-154c-43da-a7a7-4ec893f14246"
+    "requestId": "cd781576-0874-4d24-9215-f01bedf90270"
   }
 }
 ```
@@ -6327,16 +6374,16 @@ Response 201
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "df79707f-2b32-4223-b03e-90f5f83f4e68",
-    "organizationId": "90fdcfc5-5575-4694-bba2-db4485c91553",
-    "grantedById": "1a7da20e-462d-49a8-ae7b-dae64798681e",
+    "id": "baba3ccf-c9c0-4fe5-af51-9c525180c17d",
+    "organizationId": "16b0cb85-651e-428c-9aec-64bf55061619",
+    "grantedById": "5daeaf1b-b09e-4d50-859a-861dcfb6ef3e",
     "reason": "Please check my stock",
-    "expiresAt": "2026-12-28T21:21:06.661Z",
+    "expiresAt": "2027-01-02T15:57:52.651Z",
     "revokedAt": null,
-    "createdAt": "2026-12-28T19:21:06.662Z"
+    "createdAt": "2027-01-02T13:57:52.652Z"
   },
   "meta": {
-    "requestId": "b7d2e734-27c5-428e-be76-2d7368d44479"
+    "requestId": "abde64db-0595-4e4d-b3dc-92507d4ec03b"
   }
 }
 ```
@@ -6354,11 +6401,11 @@ Response 200
   "success": true,
   "message": "Operation completed successfully",
   "data": {
-    "id": "df79707f-2b32-4223-b03e-90f5f83f4e68",
+    "id": "baba3ccf-c9c0-4fe5-af51-9c525180c17d",
     "revoked": true
   },
   "meta": {
-    "requestId": "104c69f6-869d-428d-b938-b99080ba7a43"
+    "requestId": "e14b8d88-7969-4eb8-bbf1-6a26faac02d1"
   }
 }
 ```
@@ -6379,7 +6426,7 @@ Response 200
     "status": "ok"
   },
   "meta": {
-    "requestId": "3d11b286-a315-40f3-bd7b-e22f015d32dc"
+    "requestId": "f96fe7c7-27b9-4293-847c-e7f3ca7a3844"
   }
 }
 ```

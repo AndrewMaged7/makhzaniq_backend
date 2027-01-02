@@ -21,6 +21,7 @@ model User {
   name            String
   phone           String?
   passwordHash    String
+  googleSub       String?      @unique
   status          UserStatus   @default(PENDING)
   verifiedAt      DateTime?
   isPlatformAdmin Boolean      @default(false)

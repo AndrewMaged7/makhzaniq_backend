@@ -2,7 +2,7 @@ import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Auth, AuthUser, Meta, RequestMeta } from '../../common/context';
 import { Public, RateLimit, UserRoute } from '../../common/decorators';
-import { EmailDto, LoginDto, RefreshDto, RegisterDto, ResendOtpDto, ResetPasswordDto, VerifyOtpDto } from './auth.dto';
+import { EmailDto, GoogleLoginDto, LoginDto, RefreshDto, RegisterDto, ResendOtpDto, ResetPasswordDto, VerifyOtpDto } from './auth.dto';
 import { AuthService } from './auth.service';
 
 @ApiTags('Authentication')
@@ -28,6 +28,11 @@ export class AuthController {
   @Public() @RateLimit(30, 900) @Post('login') @HttpCode(200)
   login(@Body() dto: LoginDto, @Meta() meta: RequestMeta) {
     return this.auth.login(dto, meta);
+  }
+
+  @Public() @RateLimit(30, 900) @Post('google') @HttpCode(200)
+  google(@Body() dto: GoogleLoginDto, @Meta() meta: RequestMeta) {
+    return this.auth.googleLogin(dto, meta);
   }
 
   @Public() @RateLimit(20, 900) @Post('admin/verify-otp') @HttpCode(200)
